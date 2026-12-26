@@ -1,0 +1,13 @@
+{
+  "provider": "midPoint",
+  "identityId": "00000000-0000-4000-8000-000000000111",
+  "entitlementId": "00000000-0000-4000-8000-000000000222",
+  "ticket": "IGA-1042",
+  "subject": "EMP-0001",
+  "permission": "Ledger Approver",
+  "id": "MP-1042",
+  "time": "2026-12-18T10:00:00Z",
+  "membership": "indirect",
+  "decision": "unknown",
+  "provisioning": "unknown"
+}

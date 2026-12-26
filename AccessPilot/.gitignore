@@ -1,0 +1,6 @@
+*.db*
+*.sqlite*
+.venv
+.env*
+__pycache__
+private/

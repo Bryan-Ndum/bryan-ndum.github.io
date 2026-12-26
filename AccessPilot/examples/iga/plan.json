@@ -1,0 +1,176 @@
+{
+  "version": 3,
+  "subject": "EMP-0001",
+  "permission": "Ledger Approver",
+  "cutoff": "2026-12-18T09:00:00Z",
+  "until": "2026-12-18T10:00:00Z",
+  "ticket": "IGA-1042",
+  "ticketStatus": "Done",
+  "historyComplete": true,
+  "runsComplete": true,
+  "jobs": [
+    {
+      "workflow": "Ledger reconciliation",
+      "authorizedActor": "SVC-1502",
+      "expectedOutput": "batch-042",
+      "inputs": []
+    },
+    {
+      "workflow": "Settlement report",
+      "authorizedActor": "SVC-1520",
+      "expectedOutput": "daily-report",
+      "inputs": [
+        "batch-042"
+      ]
+    },
+    {
+      "workflow": "Archive",
+      "authorizedActor": "SVC-1521",
+      "expectedOutput": "archive-copy",
+      "inputs": [
+        "daily-report"
+      ]
+    }
+  ],
+  "records": [
+    {
+      "id": "G1",
+      "time": "2026-12-18T09:01:00Z",
+      "type": "remove",
+      "source": "Directory",
+      "subject": "EMP-0001",
+      "permission": "Ledger Approver"
+    },
+    {
+      "id": "S1",
+      "time": "2026-12-18T10:00:00Z",
+      "type": "effective",
+      "source": "Application",
+      "subject": "EMP-0001",
+      "permission": "Ledger Approver",
+      "active": false
+    },
+    {
+      "subject": "EMP-0001",
+      "workflow": "Ledger reconciliation",
+      "id": "H0",
+      "time": "2026-12-17T09:20:00Z",
+      "type": "run",
+      "source": "Scheduler",
+      "actor": "EMP-0001",
+      "success": true
+    },
+    {
+      "id": "D10",
+      "time": "2026-12-18T10:00:00Z",
+      "type": "delegation",
+      "source": "Agent registry",
+      "subject": "EMP-0001",
+      "workflow": "Ledger reconciliation",
+      "active": false
+    },
+    {
+      "id": "R10",
+      "time": "2026-12-18T09:20:00Z",
+      "type": "run",
+      "source": "Scheduler",
+      "subject": "EMP-0001",
+      "workflow": "Ledger reconciliation",
+      "actor": "SVC-1502",
+      "success": true
+    },
+    {
+      "id": "O10",
+      "time": "2026-12-18T09:22:00Z",
+      "type": "receipt",
+      "source": "Destination",
+      "subject": "EMP-0001",
+      "workflow": "Ledger reconciliation",
+      "run": "R10",
+      "output": "batch-042"
+    },
+    {
+      "subject": "EMP-0001",
+      "workflow": "Settlement report",
+      "id": "H1",
+      "time": "2026-12-17T09:20:00Z",
+      "type": "run",
+      "source": "Scheduler",
+      "actor": "SVC-1520",
+      "success": true
+    },
+    {
+      "id": "D11",
+      "time": "2026-12-18T10:00:00Z",
+      "type": "delegation",
+      "source": "Agent registry",
+      "subject": "EMP-0001",
+      "workflow": "Settlement report",
+      "active": false
+    },
+    {
+      "id": "R11",
+      "time": "2026-12-18T09:30:00Z",
+      "type": "run",
+      "source": "Scheduler",
+      "subject": "EMP-0001",
+      "workflow": "Settlement report",
+      "actor": "SVC-1520",
+      "success": true
+    },
+    {
+      "id": "O11",
+      "time": "2026-12-18T09:32:00Z",
+      "type": "receipt",
+      "source": "Destination",
+      "subject": "EMP-0001",
+      "workflow": "Settlement report",
+      "run": "R11",
+      "output": "daily-report"
+    },
+    {
+      "subject": "EMP-0001",
+      "workflow": "Archive",
+      "id": "H2",
+      "time": "2026-12-17T09:20:00Z",
+      "type": "run",
+      "source": "Scheduler",
+      "actor": "SVC-1521",
+      "success": true
+    },
+    {
+      "id": "D12",
+      "time": "2026-12-18T10:00:00Z",
+      "type": "delegation",
+      "source": "Agent registry",
+      "subject": "EMP-0001",
+      "workflow": "Archive",
+      "active": false
+    },
+    {
+      "id": "R12",
+      "time": "2026-12-18T09:40:00Z",
+      "type": "run",
+      "source": "Scheduler",
+      "subject": "EMP-0001",
+      "workflow": "Archive",
+      "actor": "SVC-1521",
+      "success": true
+    },
+    {
+      "id": "O12",
+      "time": "2026-12-18T09:42:00Z",
+      "type": "receipt",
+      "source": "Destination",
+      "subject": "EMP-0001",
+      "workflow": "Archive",
+      "run": "R12",
+      "output": "archive-copy"
+    }
+  ],
+  "iga": {
+    "provider": "midPoint",
+    "identityId": "00000000-0000-4000-8000-000000000111",
+    "entitlementId": "00000000-0000-4000-8000-000000000222"
+  }
+}
