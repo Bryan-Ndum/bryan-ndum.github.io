@@ -137,3 +137,12 @@ footer .wrap{font-size:.82rem;gap:13px}#contact .btn{width:225px}
 @media(max-width:365px){.btn{padding-inline:10px}.brand{font-size:.94rem}.toggle{margin-left:5px}.intro .actions .btn{flex:1}.intro .actions svg{display:none}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
 .lead,.role{text-wrap:balance}.primary{background-color:#1769df}.primary:hover{background-color:#115bc6}.cert:before{left:max(-3.55vw,-52px)}@media(max-width:1040px){.cert:before{left:-2vw}}
+
+.spotlight{display:grid;grid-template-columns:31% 1fr;gap:clamp(24px,3.5vw,54px);align-items:center;margin-bottom:24px;scroll-margin-top:20px;padding:clamp(22px,3vw,38px);background:linear-gradient(115deg,#14263e,#0d1727 70%);border:1px solid #2c4665;border-radius:15px}
+.spotlight img{width:100%;height:auto;display:block;border-radius:10px}
+.spotlight h3{font-size:clamp(2rem,3vw,2.7rem);letter-spacing:-.05em}
+.spotlight p{margin:11px 0;max-width:64ch}
+.spotlight .actions{margin-top:22px;gap:12px}
+.spotlight .btn{padding-inline:17px;min-height:46px}
+@media(max-width:900px){.spotlight{grid-template-columns:26% 1fr}.spotlight .btn{padding-inline:12px;font-size:.9rem}}
+@media(max-width:700px){.spotlight{display:block;padding:24px}.spotlight img{margin:0 auto 25px;width:min(70%,205px)}.spotlight .primary{width:100%}.spotlight .btn:not(.primary){flex:1}.spotlight .tag{letter-spacing:.06em}}
