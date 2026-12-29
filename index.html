@@ -8,6 +8,32 @@
 <link rel="stylesheet" href="style.css?v=afro1">
 <script defer src="fingerprint.js"></script>
 <script defer src="main.js"></script>
+<style>
+#skills{padding-top:0}
+#skills h2{margin-bottom:12px}
+.matrix,.labs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:26px 0}
+.matrix article,.labs article{padding:23px;background:#0d1727;border:1px solid #23344b;border-radius:15px}
+.matrix h3,.labs h3{font-size:1.23rem}
+.tech{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}
+.tech a{color:#acd4ff;background:#11243b;border:1px solid #294766;border-radius:7px;padding:5px 10px;font-size:.86rem;line-height:1.5}
+.tech a:hover,.tech a:focus-visible,.tech a:target{color:white;background:#164e89;border-color:var(--accent)}
+.matrix .tech{margin-bottom:0}
+article:target,.timeline details:target{outline:2px solid var(--accent);outline-offset:5px}
+article[id],details[id],.tech a{scroll-margin-top:20px}
+.labs p,.labs h3,details p{margin:12px 0}
+.labs a.source,.pad details a,.more-code{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+.pad details{margin-top:auto;width:100%}
+.pad details p{margin:12px 0}
+.pad details .actions{margin:0;gap:12px}
+summary:not(:has(svg))::after{content:'+'}
+details[open]>summary:not(:has(svg))::after{content:'−'}
+#skills>details p{max-width:77ch}
+@media(max-width:1020px){.matrix,.labs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.matrix,.labs{grid-template-columns:1fr;gap:12px}.matrix article,.labs article{padding:19px}.tech a{padding-block:7px}}
+.cards{align-items:start}.cards .pad>p{margin-bottom:0}.timeline p+p{margin-top:12px}
+@media(min-width:901px) and (max-width:1150px){nav{gap:17px;margin:0;font-size:.9rem}}
+@media(max-width:700px){.spotlight:target img{width:115px}}
+</style>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -22,7 +48,7 @@
 <a href="#main" class="skip">Skip to content</a>
 <header><div class="wrap bar">
 <a href="#home" class="brand"><img src="mark.svg" width="39" height="36" alt="">Bryan Ndum</a>
-<nav id="nav" aria-label="Main"><a class="active" href="#home">Home</a><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+<nav id="nav" aria-label="Main"><a class="active" href="#home">Home</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
 <a class="btn resume" href="Bryan_Ndum_Resume.pdf?v=afro1" download><svg aria-hidden="true"><use href="#file"/></svg>Resume</a>
 <button class="toggle" aria-expanded="false" aria-label="Menu" aria-controls="nav"><i></i><i></i></button>
 </div></header>
@@ -53,15 +79,110 @@
 <section class="section wrap" id="experience">
 <h2>Experience<span>.</span></h2>
 <div class="timeline">
-<article><time>Mar 2026 – Present</time><div><h3>Information Security Analyst, IAM</h3><h4>American Credit Acceptance</h4>
+<article id="iam"><time>Mar 2026 – Present</time><div><h3>Information Security Analyst, IAM</h3><h4>American Credit Acceptance</h4>
 <p>I manage access when employees join, change roles or leave. I also lead a passwordless sign-in rollout and work with business owners to define what each role needs.</p>
-<details open><summary>Selected work<svg aria-hidden="true"><use href="#plus"/></svg></summary>
-<ul><li>Wrote PowerShell scripts to trace inherited administrator rights and identify permissions that could be removed</li><li>Worked with the process improvement team to automate account setup and removal across third-party applications</li><li>Built a Python app to collect monthly IAM data and calculate performance metrics</li></ul></details></div></article>
-<article><time>Nov 2026 – Present</time><div><h3>Security Operations Researcher</h3><h4>Google Gemini research project · Indirect contract</h4><p>I review AI-generated detection rules and queries in Google SecOps. I compare each rule with the evidence an investigator would see and explain how a mismatch could affect the investigation.</p></div></article>
-<article><time>Mar 2026 – Present</time><div><h3>Founder &amp; Developer</h3><h4>NextOfferUP</h4><p>I built a career platform that helps applicants tailor resumes and track applications. I designed the Gmail integration and set up permissions to keep each user’s records separate.</p></div></article>
-<article><time>Mar 2024 – Dec 2025</time><div><h3>Cybersecurity Research Assistant</h3><h4>University of North Carolina at Pembroke</h4><p>I studied how software-defined networks respond to unusual traffic. I built a Python detector and used packet captures and flow tables to check whether firewall rules worked as intended.</p></div></article>
+<p>I configure SSO groups and Conditional Access policies in Entra ID, review AWS IAM roles with engineers and use ADAudit Plus to verify who changed access. In Active Directory, I use PowerShell to trace inherited administrator rights.</p><div class="tech"><a href="#skill-0-microsoft-entra-id">Microsoft Entra ID</a>
+<a href="#skill-0-active-directory">Active Directory</a>
+<a href="#skill-0-aws-iam">AWS IAM</a>
+<a href="#skill-0-rbac">RBAC</a>
+<a href="#skill-0-sso">SSO</a>
+<a href="#skill-0-conditional-access">Conditional Access</a>
+<a href="#skill-0-passwordless-mfa">Passwordless MFA</a>
+<a href="#skill-0-least-privilege">Least privilege</a>
+<a href="#skill-1-powershell">PowerShell</a>
+<a href="#skill-1-adaudit-plus">ADAudit Plus</a></div>
+<details id="privilege"><summary>Privileged access and governance</summary><p>I designed ideiio workflows that require a business reason, an end date and executive approval. I review service accounts and Entra service principals against the permissions they need. My four access reviews covered role assignments, privileged access, user access and local administrator rights.</p><div class="tech"><a href="#skill-0-ideiio">ideiio</a>
+<a href="#skill-0-iga">IGA</a>
+<a href="#skill-0-privileged-access">Privileged access</a>
+<a href="#skill-0-access-reviews">Access reviews</a>
+<a href="#skill-0-service-principals">Service principals</a></div></details>
+<details id="automation"><summary>IAM reporting and automation</summary><p>I built a Python app in Cursor using Atlassian MCP to collect monthly Jira Service Management data and calculate IAM metrics. I deployed it on Dokploy. I handle about 35 requests a week.</p><div class="tech"><a href="#skill-1-python">Python</a>
+<a href="#skill-1-atlassian-mcp">Atlassian MCP</a>
+<a href="#skill-1-jira-service-management">Jira Service Management</a>
+<a href="#skill-1-dokploy">Dokploy</a>
+<a href="#skill-1-cursor">Cursor</a>
+<a href="#skill-5-kpi-reporting">KPI reporting</a></div></details>
+<details><summary>Account lifecycle<svg aria-hidden="true"><use href="#plus"/></svg></summary>
+<p>I worked with the process improvement team to automate account setup and removal across third-party apps. For departing employees, I check that accounts are disabled within 30 minutes of termination.</p></details></div></article>
+<article id="secops"><time>Nov 2026 – Present</time><div><h3>Security Operations Researcher</h3><h4>Google Gemini research project · Indirect contract</h4><p>I review AI-generated detection rules and queries in Google SecOps. I check whether each YARA-L condition uses the right Unified Data Model fields for the events in the case. If a query mixes up who initiated an action and who received it, I explain how that changes the investigation.</p><div class="tech"><a href="#skill-2-google-secops">Google SecOps</a>
+<a href="#skill-2-yara-l">YARA-L</a>
+<a href="#skill-2-udm">UDM</a></div></div></article>
+<article><time>Mar 2026 – Present</time><div><h3>Founder &amp; Developer</h3><h4>NextOfferUP</h4><p>I built a career platform that helps applicants tailor resumes and track applications. I designed the Gmail integration and set up permissions to keep each user’s records separate.</p><a class="more-code" href="#offer-work">Explore the access controls</a></div></article>
+<article><time>Mar 2024 – Dec 2025</time><div><h3>Cybersecurity Research Assistant</h3><h4>University of North Carolina at Pembroke</h4><p>I studied how software-defined networks respond to unusual traffic. I built a Python detector and used packet captures and flow tables to check whether firewall rules worked as intended.</p><a class="more-code" href="#sdn-work">Explore the detector</a></div></article>
 </div>
 </section>
+<section id="skills" class="section wrap">
+<h2>Skills &amp; tools<span>.</span></h2>
+<p>Choose a skill to see where I used it. Each project links back to the tools behind it.</p>
+<div class="matrix"><article><h3>Identity &amp; cloud access</h3><div class="tech"><a id="skill-0-microsoft-entra-id" href="#iam">Microsoft Entra ID</a>
+<a id="skill-0-active-directory" href="#iam">Active Directory</a>
+<a id="skill-0-aws-iam" href="#iam">AWS IAM</a>
+<a id="skill-0-rbac" href="#iam">RBAC</a>
+<a id="skill-0-sso" href="#iam">SSO</a>
+<a id="skill-0-conditional-access" href="#iam">Conditional Access</a>
+<a id="skill-0-passwordless-mfa" href="#iam">Passwordless MFA</a>
+<a id="skill-0-least-privilege" href="#iam">Least privilege</a>
+<a id="skill-0-ideiio" href="#privilege">ideiio</a>
+<a id="skill-0-iga" href="#privilege">IGA</a>
+<a id="skill-0-privileged-access" href="#privilege">Privileged access</a>
+<a id="skill-0-access-reviews" href="#privilege">Access reviews</a>
+<a id="skill-0-service-principals" href="#privilege">Service principals</a>
+<a id="skill-0-midpoint" href="#accesspilot">midPoint</a>
+<a id="skill-0-microsoft-graph" href="#accesspilot">Microsoft Graph</a>
+<a id="skill-0-segregation-of-duties" href="#accesspilot">Segregation of duties</a></div></article>
+<article><h3>Automation &amp; audit</h3><div class="tech"><a id="skill-1-python" href="#automation">Python</a>
+<a id="skill-1-atlassian-mcp" href="#automation">Atlassian MCP</a>
+<a id="skill-1-jira-service-management" href="#automation">Jira Service Management</a>
+<a id="skill-1-dokploy" href="#automation">Dokploy</a>
+<a id="skill-1-cursor" href="#automation">Cursor</a>
+<a id="skill-1-powershell" href="#iam">PowerShell</a>
+<a id="skill-1-adaudit-plus" href="#iam">ADAudit Plus</a>
+<a id="skill-1-javascript" href="#accesspilot">JavaScript</a>
+<a id="skill-1-fastapi" href="#accesspilot">FastAPI</a>
+<a id="skill-1-sqlite" href="#accesspilot">SQLite</a>
+<a id="skill-1-rest-apis" href="#accesspilot">REST APIs</a></div></article>
+<article><h3>Detection &amp; AI security</h3><div class="tech"><a id="skill-2-google-secops" href="#secops">Google SecOps</a>
+<a id="skill-2-yara-l" href="#secops">YARA-L</a>
+<a id="skill-2-udm" href="#secops">UDM</a>
+<a id="skill-2-prompt-injection" href="#alpha">Prompt injection</a>
+<a id="skill-2-nist-ai-rmf" href="#alpha">NIST AI RMF</a>
+<a id="skill-2-nist-sp-800-53" href="#alpha">NIST SP 800-53</a>
+<a id="skill-2-owasp-llm-top-10" href="#alpha">OWASP LLM Top 10</a>
+<a id="skill-2-mitre-atlas" href="#alpha">MITRE ATLAS</a>
+<a id="skill-2-flask" href="#venom-work">Flask</a>
+<a id="skill-2-tls" href="#venom-work">TLS</a>
+<a id="skill-2-http-headers" href="#venom-work">HTTP headers</a>
+<a id="skill-2-virustotal" href="#venom-work">VirusTotal</a></div></article>
+<article><h3>Network engineering</h3><div class="tech"><a id="skill-3-pox" href="#sdn-work">POX</a>
+<a id="skill-3-mininet" href="#sdn-work">Mininet</a>
+<a id="skill-3-openflow" href="#sdn-work">OpenFlow</a>
+<a id="skill-3-wireshark" href="#sdn-work">Wireshark</a>
+<a id="skill-3-open-vswitch" href="#sdn-work">Open vSwitch</a>
+<a id="skill-3-python" href="#sdn-work">Python</a>
+<a id="skill-3-p4" href="#p4">P4</a>
+<a id="skill-3-bmv2" href="#p4">BMv2</a>
+<a id="skill-3-packet-parsing" href="#p4">Packet parsing</a>
+<a id="skill-3-firewall-rules" href="#p4">Firewall rules</a></div></article>
+<article><h3>Application security</h3><div class="tech"><a id="skill-4-oauth-2-0" href="#offer-work">OAuth 2.0</a>
+<a id="skill-4-gmail-api" href="#offer-work">Gmail API</a>
+<a id="skill-4-row-level-security" href="#offer-work">Row-level security</a>
+<a id="skill-4-vercel" href="#offer-work">Vercel</a>
+<a id="skill-4-next-js" href="#afrosecured">Next.js</a>
+<a id="skill-4-typescript" href="#afrosecured">TypeScript</a>
+<a id="skill-4-supabase" href="#afrosecured">Supabase</a>
+<a id="skill-4-phishing-detection" href="#afrosecured">Phishing detection</a></div></article>
+<article><h3>Data &amp; machine learning</h3><div class="tech"><a id="skill-5-k-nearest-neighbors" href="#music">K-nearest neighbors</a>
+<a id="skill-5-weka" href="#music">WEKA</a>
+<a id="skill-5-j48" href="#music">J48</a>
+<a id="skill-5-jupyter" href="#music">Jupyter</a>
+<a id="skill-5-csv" href="#music">CSV</a>
+<a id="skill-5-anomaly-detection" href="#sdn-work">Anomaly detection</a>
+<a id="skill-5-kpi-reporting" href="#automation">KPI reporting</a></div></article></div>
+<details><summary>More platforms and protocols I’ve studied or worked with</summary>
+<p><strong>Identity platforms</strong> · SailPoint, PAM360, Linx Security</p>
+<p><strong>Authentication and provisioning</strong> · SAML 2.0, OpenID Connect, LDAP, SCIM, FIDO2, WebAuthn, passkeys</p>
+<p><strong>Operations and documentation</strong> · Exabeam, Darktrace, Splunk Enterprise, Confluence, Git, GitHub</p>
+</details></section>
 <section id="projects" class="section"><div class="wrap">
 <h2>Selected projects<span>.</span></h2>
 <article class="spotlight" id="accesspilot" aria-labelledby="accesspilot-title">
@@ -71,6 +192,16 @@
 <h3 id="accesspilot-title">AccessPilot AI</h3>
 <p>I built AccessPilot to answer a question I had about employee transfers. When a ticket says access was removed, how do we know it stayed removed?</p>
 <p>In my lab, a sync job restores a former permission long enough for a final access check to miss it. AccessPilot traces the change, shows which workflows depend on the account and reopens the review with the evidence.</p>
+<details><summary>How I verify a transfer</summary><p>In the demo, a directory removes Ledger Approver at 9:01. A roster sync grants it again at 9:52. By 10:00 the permission looks inactive. I kept the event sequence so that the last snapshot can’t erase the earlier grant.</p>
+<p>I built the same JavaScript checks for the browser and server. They compare role membership, effective access, the account that ran each job and the delivery receipt. A local classifier finds the evidence for a question. Explicit rules decide whether the transfer passes or needs review.</p>
+<p>My lab connectors read Microsoft Graph and Jira records and compare them with Active Directory exports and midPoint roles. The FastAPI service stores observations in SQLite and requires two distinct reviewers to sign off. Tests cover temporary grants, missing receipts and duplicate approvals.</p>
+<a class="more-code" href="https://github.com/Bryan-Ndum/bryan-ndum.github.io/blob/main/AccessPilot/dist/verify.mjs">Read the verification logic</a></details><div class="tech"><a href="#skill-0-midpoint">midPoint</a>
+<a href="#skill-0-microsoft-graph">Microsoft Graph</a>
+<a href="#skill-0-segregation-of-duties">Segregation of duties</a>
+<a href="#skill-1-javascript">JavaScript</a>
+<a href="#skill-1-fastapi">FastAPI</a>
+<a href="#skill-1-sqlite">SQLite</a>
+<a href="#skill-1-rest-apis">REST APIs</a></div>
 <div class="actions">
 <a class="btn primary" href="AccessPilot/dist/#impact">Try the demo</a>
 <a class="btn" href="https://github.com/Bryan-Ndum/bryan-ndum.github.io/tree/main/AccessPilot"><svg aria-hidden="true"><use href="#github"/></svg>View code</a>
@@ -83,7 +214,10 @@
 <div class="tag">Fraud prevention · HackHarvard 2025</div>
 <h3 id="afro-title">AfroSecured</h3>
 <p>I built AfroSecured to help people across Africa and the diaspora spot scams before they send money or share personal information.</p>
-<p>If a message asks for an urgent payment, the AI analyzer explains the warning signs. Users can also check links and report scams. I built the platform with Next.js, TypeScript and Supabase.</p>
+<p>If a message asks for an urgent payment, the AI analyzer explains the warning signs. Users can also check links and report scams. </p><details><summary>How I separate message and link checks</summary><p>A scammer can impersonate someone and demand money without including a link. I built the message check to explain cues like urgency, impersonation and payment requests. The URL scanner examines the destination separately, so users can investigate a link even when they have no message to paste.</p><p>I used Next.js and TypeScript for the analysis and reporting screens and Supabase for the platform’s data.</p></details><div class="tech"><a href="#skill-4-next-js">Next.js</a>
+<a href="#skill-4-typescript">TypeScript</a>
+<a href="#skill-4-supabase">Supabase</a>
+<a href="#skill-4-phishing-detection">Phishing detection</a></div>
 <div class="actions">
 <a class="btn primary" href="https://www.afrosecured.com/">Visit AfroSecured</a>
 <a class="btn" href="https://github.com/Bryan-Ndum/Afrosecured"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
@@ -91,19 +225,42 @@
 </div></div>
 </article>
 <div class="cards">
-<article><div class="cover"><canvas width="840" height="400" aria-hidden="true"></canvas></div><div class="pad">
+<article id="venom-work"><div class="cover"><canvas width="840" height="400" aria-hidden="true"></canvas></div><div class="pad">
 <div class="tag">Security automation</div><h3>VenomAI</h3>
-<p>A chat interface for checking a website’s security. My team won first place at HackUNCP 2025.</p>
-<button data-open="venom">Project details<svg aria-hidden="true"><use href="#plus"/></svg></button></div></article>
-<article><div class="cover"><canvas width="840" height="400" aria-hidden="true"></canvas></div><div class="pad">
+<p>My team won first place at HackUNCP 2025 with a Flask chat app that brings certificate, header and reputation checks into one conversation.</p><div class="tech"><a href="#skill-2-flask">Flask</a>
+<a href="#skill-2-tls">TLS</a>
+<a href="#skill-2-http-headers">HTTP headers</a>
+<a href="#skill-2-virustotal">VirusTotal</a></div><details><summary>Technical details</summary><p>We connected the assistant to separate checks for TLS certificates, HTTP response headers and VirusTotal reputation. A valid certificate tells us about the encrypted connection. It can’t tell us whether a site has been reported as malicious. We kept the findings separate so users can see what each check established.</p><div class="actions"><a href="https://github.com/Saconyfx/VenomAI">View code</a><a href="https://youtu.be/ZM2gbXFGcTs">Watch demo</a></div></details></div></article>
+<article id="sdn-work"><div class="cover"><canvas width="840" height="400" aria-hidden="true"></canvas></div><div class="pad">
 <div class="tag">Network research</div><h3>SDN intrusion detection</h3>
-<p>A Python tool that monitors traffic flows and flags unexpected spikes in packet and byte rates.</p>
-<button data-open="sdn">Project details<svg aria-hidden="true"><use href="#plus"/></svg></button></div></article>
-<article><div class="cover"><canvas width="840" height="400" aria-hidden="true"></canvas></div><div class="pad">
+<p>I built a Python detector in the POX controller that flags unusual packet and byte rates for individual network flows.</p><div class="tech"><a href="#skill-3-pox">POX</a>
+<a href="#skill-3-mininet">Mininet</a>
+<a href="#skill-3-openflow">OpenFlow</a>
+<a href="#skill-3-wireshark">Wireshark</a>
+<a href="#skill-3-open-vswitch">Open vSwitch</a>
+<a href="#skill-3-python">Python</a>
+<a href="#skill-5-anomaly-detection">Anomaly detection</a></div><details><summary>Technical details</summary><p>I tracked both rates because a burst of small packets can be easy to miss if you only measure bytes. In Mininet, I compared alerts during SYN flood tests with Wireshark captures and OpenFlow entries in Open vSwitch. That let me check detection and firewall enforcement independently.</p><div class="actions"><a href="https://github.com/Bryan-Ndum/SDN-IDS-POX">View code</a></div></details></div></article>
+<article id="offer-work"><div class="cover"><canvas width="840" height="400" aria-hidden="true"></canvas></div><div class="pad">
 <div class="tag">Product development</div><h3>NextOfferUP</h3>
-<p>A workspace for matching a resume to a job description and following an application through to a decision.</p>
-<button data-open="offer">Project details<svg aria-hidden="true"><use href="#plus"/></svg></button></div></article>
-</div></div></section>
+<p>I built a resume and application tracker with read-only Gmail access and separate records for each user.</p><div class="tech"><a href="#skill-4-oauth-2-0">OAuth 2.0</a>
+<a href="#skill-4-gmail-api">Gmail API</a>
+<a href="#skill-4-row-level-security">Row-level security</a>
+<a href="#skill-4-vercel">Vercel</a></div><details><summary>Technical details</summary><p>I used Next.js and Supabase and deployed the app on Vercel. OAuth 2.0 lets the tracker read application updates through the Gmail API without permission to send mail. I used row-level security in Supabase to restrict which application records a signed-in user can read or change.</p><div class="actions"><a href="https://nextofferup.com">Visit NextOfferUP</a></div></details></div></article>
+</div>
+<div class="labs"><article id="p4"><div class="tag">Programmable networks</div><h3>P4 forwarding &amp; firewalls</h3><p>I wrote a parser for a custom packet header and used match-action tables to decide where packets go. In BMv2, I worked through MAC forwarding, source address learning and IP filtering. These labs let me compare decisions made inside a switch with the flow monitoring I built in POX.</p><div class="tech"><a href="#skill-3-p4">P4</a>
+<a href="#skill-3-bmv2">BMv2</a>
+<a href="#skill-3-packet-parsing">Packet parsing</a>
+<a href="#skill-3-firewall-rules">Firewall rules</a></div><a class="source" href="https://github.com/Bryan-Ndum/P4-Programming-Labs">Explore the P4 labs</a></article>
+<article id="alpha"><div class="tag">Security capstone</div><h3>AlphaBank AI risk assessment</h3><p>I examined how a banking agent handles instructions typed by a user and instructions hidden in content it reads. I traced how each path could lead to unintended code execution, mapped the techniques to MITRE ATLAS and OWASP, and used NIST guidance to identify where to restrict tool permissions.</p><div class="tech"><a href="#skill-2-prompt-injection">Prompt injection</a>
+<a href="#skill-2-nist-ai-rmf">NIST AI RMF</a>
+<a href="#skill-2-nist-sp-800-53">NIST SP 800-53</a>
+<a href="#skill-2-owasp-llm-top-10">OWASP LLM Top 10</a>
+<a href="#skill-2-mitre-atlas">MITRE ATLAS</a></div><a class="source" href="#secops">See my detection reviews</a></article>
+<article id="music"><div class="tag">University research</div><h3>Music recommendations</h3><p>I worked with Spotify datasets containing 114,000 and 277,000 rows. In Jupyter, I used nearest neighbors to find tracks similar to a listener’s favorites and exported recommendations to CSV. I also explored a different question in WEKA using J48 decision trees to classify tracks.</p><div class="tech"><a href="#skill-5-k-nearest-neighbors">K-nearest neighbors</a>
+<a href="#skill-5-weka">WEKA</a>
+<a href="#skill-5-j48">J48</a>
+<a href="#skill-5-jupyter">Jupyter</a>
+<a href="#skill-5-csv">CSV</a></div><a class="source" href="#skills">Explore related skills</a></article></div></div></section>
 <section class="section wrap about" id="about">
 <div><h2>About me<span>.</span></h2>
 <p>I’m originally from Bamenda, Cameroon, and now live in Spartanburg, South Carolina. At UNC Pembroke, I studied how traffic moves through networks. Today I look at how people get access to systems and whether those permissions still make sense for their roles.</p>
@@ -118,7 +275,14 @@
 </section>
 </main>
 <footer><div class="wrap"><span>© 2026 Bryan Ndum</span><a href="https://github.com/Bryan-Ndum">GitHub</a><a href="#home">Back to top</a></div></footer>
-<dialog id="venom" aria-labelledby="ven-title"><form method="dialog"><button aria-label="Close"><svg><use href="#plus"/></svg></button></form><div class="tag">HackUNCP 2025 · First place</div><h3 id="ven-title">VenomAI</h3><p>Checking a site’s certificate and response headers usually means switching between tools. My team brought those checks into a single chat interface.</p><p>We used Flask to serve the app and connected the AI assistant to individual tools. The user can pick a check and review the findings in the conversation.</p><div class="actions"><a href="https://github.com/Saconyfx/VenomAI" class="btn primary">View on GitHub</a><a class="btn" href="https://youtu.be/ZM2gbXFGcTs">Watch demo</a></div></dialog>
-<dialog id="sdn" aria-labelledby="sdn-title"><form method="dialog"><button aria-label="Close"><svg><use href="#plus"/></svg></button></form><div class="tag">University research</div><h3 id="sdn-title">SDN intrusion detection</h3><p>A spike in network traffic can involve many small packets or a few large transfers. Measuring both rates helps distinguish the two.</p><p>I built a Python module for the POX controller to track each flow and log a warning when either rate exceeds its threshold. In a Mininet lab, I compared the controller’s observations with Wireshark captures and switch flow tables.</p><a href="https://github.com/Bryan-Ndum/SDN-IDS-POX" class="btn primary">View on GitHub</a></dialog>
-<dialog id="offer" aria-labelledby="offer-title"><form method="dialog"><button aria-label="Close"><svg><use href="#plus"/></svg></button></form><div class="tag">Founder project</div><h3 id="offer-title">NextOfferUP</h3><p>I wanted job seekers to be able to see which version of their resume went with each application and what happened next.</p><p>I built the platform with Next.js and Supabase. The Gmail integration uses read-only OAuth permissions so the tracker can read updates without permission to send messages. Row-level security separates each user’s records.</p><a href="https://nextofferup.com" class="btn primary">Visit NextOfferUP</a></dialog>
+<script>
+function revealWork(){
+ const target=document.getElementById(location.hash.slice(1))
+ if(!target)return
+ const info=target.matches('details')?target:target.matches('article[id]')?target.querySelector('details:only-of-type'):null
+ if(info){info.open=true;target.scrollIntoView({block:'start'})}
+}
+window.addEventListener('hashchange',revealWork)
+window.addEventListener('load',revealWork)
+</script>
 </body></html>
