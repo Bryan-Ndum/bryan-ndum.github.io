@@ -49,7 +49,7 @@ details[open]>summary:not(:has(svg))::after{content:'−'}
 <header><div class="wrap bar">
 <a href="#home" class="brand"><img src="mark.svg" width="39" height="36" alt="">Bryan Ndum</a>
 <nav id="nav" aria-label="Main"><a class="active" href="#home">Home</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
-<a class="btn resume" href="Bryan_Ndum_Resume.pdf?v=afro1" download><svg aria-hidden="true"><use href="#file"/></svg>Resume</a>
+<a class="btn resume" href="Bryan_Ndum_Resume.pdf?v=iam-ai2" download><svg aria-hidden="true"><use href="#file"/></svg>Resume</a>
 <button class="toggle" aria-expanded="false" aria-label="Menu" aria-controls="nav"><i></i><i></i></button>
 </div></header>
 <main id="main">
@@ -80,8 +80,8 @@ details[open]>summary:not(:has(svg))::after{content:'−'}
 <h2>Experience<span>.</span></h2>
 <div class="timeline">
 <article id="iam"><time>Mar 2026 – Present</time><div><h3>Information Security Analyst, IAM</h3><h4>American Credit Acceptance</h4>
-<p>I manage access when employees join, change roles or leave. I also lead a passwordless sign-in rollout and work with business owners to define what each role needs.</p>
-<p>I configure SSO groups and Conditional Access policies in Entra ID, review AWS IAM roles with engineers and use ADAudit Plus to verify who changed access. In Active Directory, I use PowerShell to trace inherited administrator rights.</p><div class="tech"><a href="#skill-0-microsoft-entra-id">Microsoft Entra ID</a>
+<p>I manage access when employees join, change roles or leave. I also lead a YubiKey rollout for about 1,300 users in Microsoft Entra ID and work with business owners to define what each role needs.</p>
+<p>I configure SSO groups and Conditional Access policies in Entra ID, review AWS IAM roles with engineers and use ADAudit Plus to verify who changed access. My PowerShell scripts flagged 112 overprivileged accounts in Active Directory. I removed 200+ excess privileges and moved admin rights to dedicated accounts in PAM360.</p><div class="tech"><a href="#skill-yubikey">YubiKey</a><a href="#skill-pam360">PAM360</a><a href="#skill-0-microsoft-entra-id">Microsoft Entra ID</a>
 <a href="#skill-0-active-directory">Active Directory</a>
 <a href="#skill-0-aws-iam">AWS IAM</a>
 <a href="#skill-0-rbac">RBAC</a>
@@ -91,30 +91,31 @@ details[open]>summary:not(:has(svg))::after{content:'−'}
 <a href="#skill-0-least-privilege">Least privilege</a>
 <a href="#skill-1-powershell">PowerShell</a>
 <a href="#skill-1-adaudit-plus">ADAudit Plus</a></div>
+<details id="ai-governance"><summary>ChatGPT Enterprise access</summary><p>As the security point of contact for the rollout, I defined access tiers and allowlists to control who could use ChatGPT Enterprise and which level of access each group received.</p><div class="tech"><a href="#skill-enterprise">ChatGPT Enterprise</a></div></details>
 <details id="privilege"><summary>Privileged access and governance</summary><p>I designed ideiio workflows that require a business reason, an end date and executive approval. I review service accounts and Entra service principals against the permissions they need. My four access reviews covered role assignments, privileged access, user access and local administrator rights.</p><div class="tech"><a href="#skill-0-ideiio">ideiio</a>
 <a href="#skill-0-iga">IGA</a>
 <a href="#skill-0-privileged-access">Privileged access</a>
 <a href="#skill-0-access-reviews">Access reviews</a>
 <a href="#skill-0-service-principals">Service principals</a></div></details>
-<details id="automation"><summary>IAM reporting and automation</summary><p>I built a Python app in Cursor using Atlassian MCP to collect monthly Jira Service Management data and calculate IAM metrics. I deployed it on Dokploy. I handle about 35 requests a week.</p><div class="tech"><a href="#skill-1-python">Python</a>
+<details id="automation"><summary>IAM reporting and automation</summary><p>I built a Python app in Cursor using Atlassian MCP to collect monthly Jira Service Management data and calculate IAM metrics. I deployed it on Dokploy. I handle about 35 Jira Service Management requests each week. I met SLAs for over 93% of access and RBAC requests, and 99% of resolved tickets stayed closed.</p><div class="tech"><a href="#skill-1-python">Python</a>
 <a href="#skill-1-atlassian-mcp">Atlassian MCP</a>
 <a href="#skill-1-jira-service-management">Jira Service Management</a>
 <a href="#skill-1-dokploy">Dokploy</a>
 <a href="#skill-1-cursor">Cursor</a>
 <a href="#skill-5-kpi-reporting">KPI reporting</a></div></details>
 <details><summary>Account lifecycle<svg aria-hidden="true"><use href="#plus"/></svg></summary>
-<p>I worked with the process improvement team to automate account setup and removal across third-party apps. For departing employees, I check that accounts are disabled within 30 minutes of termination.</p></details></div></article>
+<p>I worked with the process improvement team to automate account setup and removal across third-party apps, saving about 40 hours a month. For departing employees, I check that accounts are disabled within 30 minutes of termination.</p></details></div></article>
 <article id="secops"><time>Nov 2026 – Present</time><div><h3>Security Operations Researcher</h3><h4>Google Gemini research project · Indirect contract</h4><p>I review AI-generated detection rules and queries in Google SecOps. I check whether each YARA-L condition uses the right Unified Data Model fields for the events in the case. If a query mixes up who initiated an action and who received it, I explain how that changes the investigation.</p><div class="tech"><a href="#skill-2-google-secops">Google SecOps</a>
 <a href="#skill-2-yara-l">YARA-L</a>
 <a href="#skill-2-udm">UDM</a></div></div></article>
-<article><time>Mar 2026 – Present</time><div><h3>Founder &amp; Developer</h3><h4>NextOfferUP</h4><p>I built a career platform that helps applicants tailor resumes and track applications. I designed the Gmail integration and set up permissions to keep each user’s records separate.</p><a class="more-code" href="#offer-work">Explore the access controls</a></div></article>
+<article><time>Mar 2026 – Present</time><div><h3>Founder &amp; Developer</h3><h4>NextOfferUP</h4><p>I built a career platform that helped about 70 users tailor resumes and track applications by October 2026. I designed the Gmail integration and set up permissions to keep each user’s records separate.</p><a class="more-code" href="#offer-work">Explore the access controls</a></div></article>
 <article><time>Mar 2024 – Dec 2025</time><div><h3>Cybersecurity Research Assistant</h3><h4>University of North Carolina at Pembroke</h4><p>I studied how software-defined networks respond to unusual traffic. I built a Python detector and used packet captures and flow tables to check whether firewall rules worked as intended.</p><a class="more-code" href="#sdn-work">Explore the detector</a></div></article>
 </div>
 </section>
 <section id="skills" class="section wrap">
 <h2>Skills &amp; tools<span>.</span></h2>
 <p>Choose a skill to see where I used it. Each project links back to the tools behind it.</p>
-<div class="matrix"><article><h3>Identity &amp; cloud access</h3><div class="tech"><a id="skill-0-microsoft-entra-id" href="#iam">Microsoft Entra ID</a>
+<div class="matrix"><article><h3>Identity &amp; cloud access</h3><div class="tech"><a id="skill-yubikey" href="#iam">YubiKey</a><a id="skill-pam360" href="#iam">PAM360</a><a id="skill-0-microsoft-entra-id" href="#iam">Microsoft Entra ID</a>
 <a id="skill-0-active-directory" href="#iam">Active Directory</a>
 <a id="skill-0-aws-iam" href="#iam">AWS IAM</a>
 <a id="skill-0-rbac" href="#iam">RBAC</a>
@@ -141,7 +142,10 @@ details[open]>summary:not(:has(svg))::after{content:'−'}
 <a id="skill-1-fastapi" href="#accesspilot">FastAPI</a>
 <a id="skill-1-sqlite" href="#accesspilot">SQLite</a>
 <a id="skill-1-rest-apis" href="#accesspilot">REST APIs</a></div></article>
-<article><h3>Detection &amp; AI security</h3><div class="tech"><a id="skill-2-google-secops" href="#secops">Google SecOps</a>
+<article><h3>AI tools &amp; detection</h3><div class="tech"><a id="skill-chatgpt" href="#ai-tools">ChatGPT</a>
+<a id="skill-claude" href="#ai-tools">Claude</a>
+<a id="skill-enterprise" href="#ai-governance">ChatGPT Enterprise</a>
+<a id="skill-2-google-secops" href="#secops">Google SecOps</a>
 <a id="skill-2-yara-l" href="#secops">YARA-L</a>
 <a id="skill-2-udm" href="#secops">UDM</a>
 <a id="skill-2-prompt-injection" href="#alpha">Prompt injection</a>
@@ -178,8 +182,9 @@ details[open]>summary:not(:has(svg))::after{content:'−'}
 <a id="skill-5-csv" href="#music">CSV</a>
 <a id="skill-5-anomaly-detection" href="#sdn-work">Anomaly detection</a>
 <a id="skill-5-kpi-reporting" href="#automation">KPI reporting</a></div></article></div>
+<details id="ai-tools"><summary>How I use ChatGPT and Claude</summary><p>I use ChatGPT to work through coding problems and review project documentation. Claude is also part of my personal AI toolkit. My professional AI work includes <a class="more-code" href="#ai-governance">ChatGPT Enterprise access controls</a> and <a class="more-code" href="#secops">reviewing detection logic for the Gemini research project</a>.</p><div class="tech"><a href="#skill-chatgpt">ChatGPT</a><a href="#skill-claude">Claude</a></div></details>
 <details><summary>More platforms and protocols I’ve studied or worked with</summary>
-<p><strong>Identity platforms</strong> · SailPoint, PAM360, Linx Security</p>
+<p><strong>Identity platforms</strong> · SailPoint, Linx Security</p>
 <p><strong>Authentication and provisioning</strong> · SAML 2.0, OpenID Connect, LDAP, SCIM, FIDO2, WebAuthn, passkeys</p>
 <p><strong>Operations and documentation</strong> · Exabeam, Darktrace, Splunk Enterprise, Confluence, Git, GitHub</p>
 </details></section>
@@ -271,7 +276,7 @@ details[open]>summary:not(:has(svg))::after{content:'−'}
 <section class="section" id="contact"><div class="wrap">
 <h2>Get in touch<span>.</span></h2>
 <p>I’m open to IAM and cloud security roles, including remote work and relocation.<br><a href="mailto:Bryanndum12@gmail.com" style="display:inline-block;margin-top:12px;color:var(--accent);text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere">Bryanndum12@gmail.com</a></p>
-<div class="actions"><a class="btn primary" href="mailto:Bryanndum12@gmail.com"><svg aria-hidden="true"><use href="#mail"/></svg>Email me</a><a class="btn" href="https://www.linkedin.com/in/bryan-ndum-99488b23a/"><svg aria-hidden="true"><use href="#linkedin"/></svg>Connect on LinkedIn</a><a class="btn" download href="Bryan_Ndum_Resume.pdf?v=afro1"><svg aria-hidden="true"><use href="#file"/></svg>Download resume</a></div></div>
+<div class="actions"><a class="btn primary" href="mailto:Bryanndum12@gmail.com"><svg aria-hidden="true"><use href="#mail"/></svg>Email me</a><a class="btn" href="https://www.linkedin.com/in/bryan-ndum-99488b23a/"><svg aria-hidden="true"><use href="#linkedin"/></svg>Connect on LinkedIn</a><a class="btn" download href="Bryan_Ndum_Resume.pdf?v=iam-ai2"><svg aria-hidden="true"><use href="#file"/></svg>Download resume</a></div></div>
 </section>
 </main>
 <footer><div class="wrap"><span>© 2026 Bryan Ndum</span><a href="https://github.com/Bryan-Ndum">GitHub</a><a href="#home">Back to top</a></div></footer>
