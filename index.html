@@ -49,7 +49,7 @@ details[open]>summary:not(:has(svg))::after{content:'−'}
 <header><div class="wrap bar">
 <a href="#home" class="brand"><img src="mark.svg" width="39" height="36" alt="">Bryan Ndum</a>
 <nav id="nav" aria-label="Main"><a class="active" href="#home">Home</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
-<a class="btn resume" href="Bryan_Ndum_Resume.pdf?v=iam-ai2" download><svg aria-hidden="true"><use href="#file"/></svg>Resume</a>
+<a class="btn resume" href="Bryan_Ndum_Resume.pdf?v=pam360-3" download><svg aria-hidden="true"><use href="#file"/></svg>Resume</a>
 <button class="toggle" aria-expanded="false" aria-label="Menu" aria-controls="nav"><i></i><i></i></button>
 </div></header>
 <main id="main">
@@ -59,7 +59,7 @@ details[open]>summary:not(:has(svg))::after{content:'−'}
 <div class="available"><span></span>Open to opportunities</div>
 <h1>Bryan Ndum<span>.</span></h1>
 <p class="role">Identity &amp; Access Management Analyst</p>
-<p class="lead">I help people get the access they need, remove permissions they no longer use, and automate the work in between.</p>
+<p class="lead">I administer PAM360, manage employee access and automate account changes. I keep admin privileges separate from everyday sign-ins.</p>
 <div class="actions">
 <a class="btn primary" href="#projects"><svg aria-hidden="true"><use href="#folder"/></svg>View projects</a>
 <a class="btn" href="#contact"><svg aria-hidden="true"><use href="#mail"/></svg>Get in touch</a>
@@ -81,7 +81,7 @@ details[open]>summary:not(:has(svg))::after{content:'−'}
 <div class="timeline">
 <article id="iam"><time>Mar 2026 – Present</time><div><h3>Information Security Analyst, IAM</h3><h4>American Credit Acceptance</h4>
 <p>I manage access when employees join, change roles or leave. I also lead a YubiKey rollout for about 1,300 users in Microsoft Entra ID and work with business owners to define what each role needs.</p>
-<p>I configure SSO groups and Conditional Access policies in Entra ID, review AWS IAM roles with engineers and use ADAudit Plus to verify who changed access. My PowerShell scripts flagged 112 overprivileged accounts in Active Directory. I removed 200+ excess privileges and moved admin rights to dedicated accounts in PAM360.</p><div class="tech"><a href="#skill-yubikey">YubiKey</a><a href="#skill-pam360">PAM360</a><a href="#skill-0-microsoft-entra-id">Microsoft Entra ID</a>
+<p>I configure SSO groups and Conditional Access policies in Entra ID, review AWS IAM roles with engineers and use ADAudit Plus to verify who changed access. My PowerShell scripts flagged 112 overprivileged accounts in Active Directory. I removed 200+ excess privileges and moved admin rights to dedicated accounts in PAM360.</p><div class="tech"><a href="#skill-yubikey">YubiKey</a><a href="#skill-0-microsoft-entra-id">Microsoft Entra ID</a>
 <a href="#skill-0-active-directory">Active Directory</a>
 <a href="#skill-0-aws-iam">AWS IAM</a>
 <a href="#skill-0-rbac">RBAC</a>
@@ -91,8 +91,12 @@ details[open]>summary:not(:has(svg))::after{content:'−'}
 <a href="#skill-0-least-privilege">Least privilege</a>
 <a href="#skill-1-powershell">PowerShell</a>
 <a href="#skill-1-adaudit-plus">ADAudit Plus</a></div>
+<details id="pam" open><summary>Privileged access management (PAM)</summary>
+<p>As a PAM360 administrator, I create dedicated admin accounts for users who need elevated permissions. I grant approved administrative rights to those accounts and manage who can use shared privileged accounts.</p>
+<p>I also train users on recorded sessions in PAM360. When I find admin rights on an everyday account, I trace the permissions through nested Active Directory groups and work with System Operations to remove unnecessary access.</p>
+<div class="tech"><a href="#skill-pam360">PAM360</a><a href="#skill-pam">Privileged access management (PAM)</a><a href="#skill-shared">Shared accounts</a></div></details>
 <details id="ai-governance"><summary>ChatGPT Enterprise access</summary><p>As the security point of contact for the rollout, I defined access tiers and allowlists to control who could use ChatGPT Enterprise and which level of access each group received.</p><div class="tech"><a href="#skill-enterprise">ChatGPT Enterprise</a></div></details>
-<details id="privilege"><summary>Privileged access and governance</summary><p>I designed ideiio workflows that require a business reason, an end date and executive approval. I review service accounts and Entra service principals against the permissions they need. My four access reviews covered role assignments, privileged access, user access and local administrator rights.</p><div class="tech"><a href="#skill-0-ideiio">ideiio</a>
+<details id="privilege"><summary>Approval workflows and access reviews</summary><p>I designed ideiio workflows that require a business reason, an end date and executive approval. I review service accounts and Entra service principals against the permissions they need. My four access reviews covered role assignments, privileged access, user access and local administrator rights.</p><div class="tech"><a href="#skill-0-ideiio">ideiio</a>
 <a href="#skill-0-iga">IGA</a>
 <a href="#skill-0-privileged-access">Privileged access</a>
 <a href="#skill-0-access-reviews">Access reviews</a>
@@ -115,7 +119,7 @@ details[open]>summary:not(:has(svg))::after{content:'−'}
 <section id="skills" class="section wrap">
 <h2>Skills &amp; tools<span>.</span></h2>
 <p>Choose a skill to see where I used it. Each project links back to the tools behind it.</p>
-<div class="matrix"><article><h3>Identity &amp; cloud access</h3><div class="tech"><a id="skill-yubikey" href="#iam">YubiKey</a><a id="skill-pam360" href="#iam">PAM360</a><a id="skill-0-microsoft-entra-id" href="#iam">Microsoft Entra ID</a>
+<div class="matrix"><article><h3>Identity &amp; cloud access</h3><div class="tech"><a id="skill-yubikey" href="#iam">YubiKey</a><a id="skill-pam360" href="#pam">PAM360</a><a id="skill-pam" href="#pam">Privileged access management (PAM)</a><a id="skill-shared" href="#pam">Shared accounts</a><a id="skill-0-microsoft-entra-id" href="#iam">Microsoft Entra ID</a>
 <a id="skill-0-active-directory" href="#iam">Active Directory</a>
 <a id="skill-0-aws-iam" href="#iam">AWS IAM</a>
 <a id="skill-0-rbac" href="#iam">RBAC</a>
@@ -276,7 +280,7 @@ details[open]>summary:not(:has(svg))::after{content:'−'}
 <section class="section" id="contact"><div class="wrap">
 <h2>Get in touch<span>.</span></h2>
 <p>I’m open to IAM and cloud security roles, including remote work and relocation.<br><a href="mailto:Bryanndum12@gmail.com" style="display:inline-block;margin-top:12px;color:var(--accent);text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere">Bryanndum12@gmail.com</a></p>
-<div class="actions"><a class="btn primary" href="mailto:Bryanndum12@gmail.com"><svg aria-hidden="true"><use href="#mail"/></svg>Email me</a><a class="btn" href="https://www.linkedin.com/in/bryan-ndum-99488b23a/"><svg aria-hidden="true"><use href="#linkedin"/></svg>Connect on LinkedIn</a><a class="btn" download href="Bryan_Ndum_Resume.pdf?v=iam-ai2"><svg aria-hidden="true"><use href="#file"/></svg>Download resume</a></div></div>
+<div class="actions"><a class="btn primary" href="mailto:Bryanndum12@gmail.com"><svg aria-hidden="true"><use href="#mail"/></svg>Email me</a><a class="btn" href="https://www.linkedin.com/in/bryan-ndum-99488b23a/"><svg aria-hidden="true"><use href="#linkedin"/></svg>Connect on LinkedIn</a><a class="btn" download href="Bryan_Ndum_Resume.pdf?v=pam360-3"><svg aria-hidden="true"><use href="#file"/></svg>Download resume</a></div></div>
 </section>
 </main>
 <footer><div class="wrap"><span>© 2026 Bryan Ndum</span><a href="https://github.com/Bryan-Ndum">GitHub</a><a href="#home">Back to top</a></div></footer>
