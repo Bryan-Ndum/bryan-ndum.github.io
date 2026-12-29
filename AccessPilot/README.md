@@ -1,8 +1,16 @@
-# AccessPilot AI
+# AccessPilot
 
 [Try the demo](https://bryan-ndum.github.io/AccessPilot/dist/#impact) · [Walk through a transfer](https://bryan-ndum.github.io/AccessPilot/dist/#monitor) · [Setup and integrations](docs/setup.md)
 
 I built AccessPilot to investigate what happens after an employee changes roles. I wanted to see whether the old permissions stayed gone and whether the jobs that depended on that account still ran.
+
+## [Try the Zegs Bank case](https://bryan-ndum.github.io/AccessPilot/bank/)
+
+I built a fictional bank with 100 disabled test identities and 90 groups. In the lab, authentik provides the account status and direct group assignments. AccessPilot compares those assignments with a fictional HR roster and rules for which duties must stay separate. The baseline flags 12 people for review, including six who hold conflicting permissions.
+
+The [browser demo](bank/) uses a seven-person example and the same [comparison function](bank/compare.js) as the lab. Try removing approval, creation or both. Each choice recalculates how many pairs of different people can cover the work and whether Louis keeps the duties his job requires. These are staffing estimates. Actual transaction controls would need to be verified in the banking system.
+
+The demo runs locally in your browser. It has no connection to the private directory or server. The source below covers the original employee transfer lab.
 
 ## The case I started with
 

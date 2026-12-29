@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Try a fictional bank access review. Choose a permission to remove and see how the decision affects a team. An interactive project by Bryan Ndum.">
+<title>Who should approve the wire? | AccessPilot by Bryan Ndum</title>
+<link rel="icon" href="../mark.svg">
+<link rel="stylesheet" href="bank.css">
+<header><a href="../../#accesspilot">← Bryan Ndum</a><span>AccessPilot <b>/</b> Zegs Bank</span></header>
+<main>
+<div class="label">Interactive case &nbsp; / &nbsp; Fictional bank</div>
+<h1>Who checks the wire?</h1>
+<p class="lead">Louis prepares wire transfers. Someone else should approve them. His account has both permissions. Can you fix that without taking away his job?</p>
+<div class="layout">
+<section class="case">
+<div class="profile"><span class="avatar">LF</span><div><strong>Louis Flores</strong><br><small>Wire specialist · Operations</small></div></div>
+<div class="duty">Create a wire <span>Required for role</span></div>
+<div class="duty">Approve a wire <span class="extra">Outside role</span></div>
+<h2>What would you remove?</h2>
+<div class="choices" role="group" aria-label="Choose a change">
+<button data-choice="approve">Approval</button><button data-choice="create">Creation</button><button data-choice="both">Both</button>
+</div>
+<button id="reset">↺ Reset to current access</button>
+</section>
+<section class="result">
+<div class="label">Team coverage</div>
+<div id="count"><strong id="total">14</strong> <span>possible two-person teams</span></div>
+<div id="grid" aria-hidden="true"></div>
+<div class="legend"><span>Valid pair</span><span>Same person</span><span>Removed</span></div>
+<div id="answer" role="status" aria-live="polite" aria-atomic="true"></div>
+</section>
+</div>
+<details><summary>How does AccessPilot work this out?</summary>
+<h3>1. Compare the job with the account</h3>
+<p>In my private lab, I import direct group memberships from authentik and compare them with the permissions listed for each role. Louis belongs to both <code>wire-create</code> and <code>wire-approve</code>. His role calls for creation only.</p>
+<h3>2. Look for conflicting duties</h3>
+<p>A bank uses two people so one person can catch the other’s mistakes. The rule that separates these tasks is called <strong>segregation of duties</strong>. A group assignment flags a risk. It cannot prove that the payment system would let Louis approve his own wire.</p>
+<h3>3. Check whether the work can continue</h3>
+<p>Five creators and three approvers give 15 possible combinations. Louis appears on both lists, so I exclude the one pairing where he checks his own work. That leaves 14. Remove his approval permission and five creators can still work with two other approvers.</p>
+<h3>4. Keep the decision accountable</h3>
+<p>In the lab, an administrator proposes a change and a different administrator reviews it against the same evidence. If the evidence changes, the old plan needs another review. This demo only previews the decision.</p>
+</details>
+<footer>Based on my Zegs Bank lab with 100 disabled test accounts. This page uses seven fictional staff records in your browser. It cannot change accounts or move money.</footer>
+<nav><a href="../dist/#monitor">Explore the employee transfer demo →</a><a href="https://github.com/Bryan-Ndum/bryan-ndum.github.io/tree/main/AccessPilot/bank">Read the code ↗</a></nav>
+</main>
+<script src="compare.js"></script><script src="bank.js"></script>
+</html>
