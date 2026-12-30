@@ -47,6 +47,10 @@ function assessRisk(model,id,choice='role'){
     }
     return {pair,before:count([]),after:count(cut),conflict:pair.every(k=>person.actual.includes(k)&&!cut.includes(k))}
   })
+  for(const process of impacted){
+    process.lostPairs=process.before-process.after
+    process.lossPercent=process.before?Math.round(100*process.lostPairs/process.before):null
+  }
   const unknown=people.filter(p=>p.status==='Unknown').length
   const held=[...new Set(person.actual.map(k=>apps[k]?.[0]).filter(Boolean))]
   const reviews=(model.records||[]).filter(r=>r.person===id)
@@ -69,16 +73,57 @@ function assessRisk(model,id,choice='role'){
   return {id,choice,events,returns,related,extra,cut,lost,impacted,held,blockers,unknown}
 }
 
+// Scores describe review urgency. Historical observations survive previews.
+function reviewPriority(model,p,cut=[]){
+  const events=traceRisk(model.frames,p.id)
+  const history=events.slice(events.map(e=>e.kind).lastIndexOf('Gap')+1)
+  const keys=p.actual.filter(k=>!cut.includes(k))
+  const extra=keys.filter(k=>!p.expected.includes(k))
+  const absent=p.expected.filter(k=>!keys.includes(k))
+  const signals=[]
+  function flag(points,reason,control){signals.push({points,reason,control})}
+  if(p.status==='Unknown'||events.at(-1)?.kind==='Gap'||!history.length){
+    flag(null,'Directory evidence missing','Refresh the import and confirm the identity mapping.')
+    return {score:null,signals}
+  }
+  if(p.status!=='Disabled')flag(45,'Lab login enabled','Verify the account state with the identity owner.')
+  if(p.state==='Exited'&&keys.length)flag(40,'Access after exit','Reconcile HR exit time with group removal records.')
+  const conflicts=model.pairs.filter(pair=>pair.every(k=>keys.includes(k)))
+  if(conflicts.length)flag(35,'Conflicting duties','Separate '+conflicts.map(x=>x.join(' and ')).join(', ')+'. Verify independent coverage.')
+  if(extra.some(k=>k.endsWith('-admin')))flag(30,'Unexpected administrator','Confirm privileged access approval and expiry.')
+  if(absent.length)flag(25,'Required duties missing','Verify the role and coverage for '+absent.join(', ')+'.')
+  if(history.some(e=>e.kind==='Returned'))flag(20,'Access returned','Compare the removal ticket with subsequent directory changes.')
+  if(keys.some(k=>!Object.hasOwn(model.apps,k)))flag(20,'Unmapped access','Identify the application owner and confirm the permission scope.')
+  if(extra.length)flag(15,'Outside role','Confirm the exception with the owner of '+extra.join(', ')+'.')
+  if(p.unmanaged?.length||p.absent?.length)flag(10,'Group mismatch','Check department and role assignments.')
+  if(history.filter(e=>['Added','Removed','Returned'].includes(e.kind)).length>=4)
+    flag(10,'Repeated changes','Review the sequence of at least four permission changes since the last gap.')
+  if(history.some(e=>e.kind==='Added'&&!p.expected.includes(e.key)))flag(5,'New out-of-role grant','Check the request and its approval date.')
+  return {score:signals.reduce((sum,s)=>sum+s.points,0),signals}
+}
+
+function reviewQueue(model){
+  return model.people.map(p=>({p,...reviewPriority(model,p)}))
+    .sort((a,b)=>Number(b.score===null)-Number(a.score===null)||b.score-a.score||a.p.id.localeCompare(b.p.id))
+}
+
 function riskView(root,model){
   const safe=value=>String(value).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
   const {people,apps,frames}=model
   const names=new Map(people.map(p=>[p.id,p.name]))
-  const list=people.map(p=>({p,recent:traceRisk(frames,p.id).some(x=>x.kind==='Returned')}))
-    .sort((a,b)=>Number(b.recent)-Number(a.recent)||Number(b.p.extra.length>0)-Number(a.p.extra.length>0))
+  const list=reviewQueue(model)
+  const flagged=list.filter(x=>x.score!==0)
+  const badge=n=>n===null?'Unknown':n+' pts'
+  const row=({p,score,signals})=>'<button class="rq-row" data-review="'+safe(p.id)+'"><b>'+safe(p.name)+'</b><span>'+safe(signals.map(x=>x.reason).join(' · '))+'</span><strong>'+badge(score)+'</strong></button>'
   root.innerHTML=`<div class="risk">
    <div class="rk-top"><div><b>Identity risk</b><small>${safe(model.source)}</small></div>
-   <label>Identity <select id="rk-person">${list.map(({p,recent})=>'<option value="'+safe(p.id)+'">'+safe(p.name+' · '+p.id+(recent?' · Returned access':''))+'</option>').join('')}</select></label>
+   <label>Identity <select id="rk-person">${list.map(({p,score})=>'<option value="'+safe(p.id)+'">'+safe(p.name+' · '+p.id+' · '+badge(score))+'</option>').join('')}</select></label>
    <button id="rk-save">Export evidence</button></div>
+   <section class="rq-list"><div><b>Review queue</b> · ${flagged.length} of ${list.length} identities need review</div>
+    <small>Missing evidence comes first. Higher points indicate more urgent review.</small>
+    ${flagged.slice(0,3).map(row).join('')}
+    ${flagged.length>3?'<details><summary>Show '+(flagged.length-3)+' more</summary>'+flagged.slice(3).map(row).join('')+'</details>':''}
+   </section>
    <div class="rk-choices" role="group" aria-label="Preview a change"><button data-rk="keep">Keep current access</button><button data-rk="role">Remove only excess</button><button data-rk="all">Remove all app access</button></div>
    <div id="rk-report" aria-live="polite"></div>
    <p class="rk-note">Read-only model · Direct groups indicate assignments. They cannot prove a transaction occurred or establish effective access. Team counts use employed and transferred staff, including disabled lab identities. Each pair requires two different people.</p>
@@ -90,9 +135,19 @@ function riskView(root,model){
     const report=assessRisk(model,p.id,choice)
     const {held,events,extra,cut,lost,impacted,blockers,returns}=report
     root.querySelectorAll('[data-rk]').forEach(b=>b.setAttribute('aria-pressed',String(choice===b.dataset.rk)))
+    const current=reviewPriority(model,p),preview=reviewPriority(model,p,cut)
+    root.querySelectorAll('[data-review]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.review===p.id)))
     const item=(left,right)=>'<div class="rk-row"><span>'+safe(left)+'</span><b>'+safe(right)+'</b></div>'
     const tile=(value,label)=>'<div><strong>'+safe(value)+'</strong><small>'+safe(label)+'</small></div>'
     root.querySelector('#rk-report').innerHTML=`
+      ${!model.fresh||(model.validUntil&&Date.now()>model.validUntil)?'<div class="rk-banner">Stale or incomplete directory. Refresh before relying on this ranking.</div>':''}
+      <div class="rq-score"><div><small>Review priority · current → preview</small><strong>${badge(current.score)} → ${badge(preview.score)}</strong></div>
+       <div><b>${safe(p.name)}</b><p>${safe(preview.signals[0]?.control||'No remaining priority signals. Check coverage and evidence below.')}</p>
+       <details><summary>How the score changes</summary><small>Each rule counts once. These are policy weights, not breach probabilities. Historical signals persist after a simulated removal. Coverage is checked separately.</small>
+       ${[...new Set([...current.signals,...preview.signals].map(s=>s.reason))].map(reason=>{
+         const from=current.signals.find(x=>x.reason===reason),to=preview.signals.find(x=>x.reason===reason)
+         return item(reason,badge(from?from.points:0)+' → '+badge(to?to.points:0))+'<small>'+safe((to||from).control)+'</small>'
+       }).join('')||'<small>No scored signals.</small>'}</details></div></div>
       <div class="rk-stats">${tile(held.length,'Mapped apps')}${tile(extra.length,'Outside role')}${tile(returns.length,'Returns observed')}${tile(lost.length,'Required duties lost')}</div>
       ${returns.length?'<div class="rk-banner"><b>Access returned</b> · '+safe(returns.map(e=>e.key).join(', '))+'<br>These permissions appeared, disappeared and then appeared again. Check the source of the change before repeating the removal.</div>':''}
       <div class="rk-layout">
@@ -101,7 +156,7 @@ function riskView(root,model){
         <h3>Applications and owners</h3>${held.map(app=>item(app,[...new Set(p.actual.filter(k=>apps[k]?.[0]===app).map(k=>names.get(apps[k][1])||'Unassigned'))].join(', '))).join('')||'<p>No mapped applications.</p>'}
        </div>
        <div class="rk-box"><h2>Decision preview</h2><small>Possible two-person teams · before → after</small>
-       ${impacted.map(x=>item(x.pair.join(' / '),x.before+' → '+x.after)).join('')||'<p>No paired duties in scope.</p>'}
+       ${impacted.map(x=>item(x.pair.join(' / '),x.before+' → '+x.after+(x.lossPercent===null?' · No baseline teams':' · '+x.lossPercent+'% fewer pairs'))).join('')||'<p>No paired duties in scope.</p>'}
        <div class="rk-result ${blockers.length?'rk-warn':''}"><b>${blockers.length?'Review before action':'No modeled conflict remains'}</b>
         ${blockers.map(x=>'<p>'+safe(x)+'</p>').join('')||'<p>Confirm with the owner before making any change.</p>'}</div>
        </div>
@@ -111,7 +166,7 @@ function riskView(root,model){
       ${report.related.filter(r=>r.priorApproval).map(r=>'<p>Earlier removal approval #'+safe(r.priorApproval)+' for this identity preceded the observation of '+safe(r.key)+'. Confirm the scope and execution in the ticket.</p>').join('')}
       ${frames.length<2?'<p>Waiting for another distinct snapshot. A single state cannot show a return.</p>':''}</div>`
     root.querySelector('#rk-save').onclick=()=>{
-      const data={source:model.source,scope:'Simulation only. Direct assignments and modeled staffing.',snapshot:model.snapshot,person:p,report:assessRisk(model,p.id,choice)}
+      const data={source:model.source,scope:'Simulation only. Direct assignments and modeled staffing.',snapshot:model.snapshot,person:p,priority:{version:'0.9',current,preview},report:assessRisk(model,p.id,choice)}
       const a=document.createElement('a')
       a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
       a.download='AccessPilot-risk-'+p.id+'.json'
@@ -119,9 +174,15 @@ function riskView(root,model){
       setTimeout(()=>URL.revokeObjectURL(a.href),1000)
     }
   }
-  select.onchange=refresh
+  root.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>{
+    select.value=b.dataset.review
+    choice='role'
+    refresh()
+    root.querySelector('.rk-choices').scrollIntoView({block:'start'})
+  })
+  select.onchange=()=>{choice='role';refresh()}
   root.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>{choice=b.dataset.rk;refresh()})
   refresh()
 }
 
-export {traceRisk,assessRisk,riskView}
+export {traceRisk,assessRisk,riskView,reviewQueue,reviewPriority}

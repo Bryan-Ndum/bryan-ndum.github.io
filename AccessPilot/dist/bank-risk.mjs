@@ -1,4 +1,4 @@
-import {riskView} from './risk.mjs'
+import {riskView} from './risk.mjs?v=09'
 
 // Independent, synthetic examples. The public app never calls the private API.
 export function bankModel(){

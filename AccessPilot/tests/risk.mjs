@@ -53,3 +53,48 @@ test('invalid selections fail closed',()=>{
  assert.throws(()=>assessRisk(bankModel(),'Unknown'))
  assert.throws(()=>assessRisk(bankModel(),id,'apply'))
 })
+
+import {reviewQueue,reviewPriority} from '../dist/risk.mjs'
+test('orders the two outliers and leaves eight aligned staff unflagged',()=>{
+ const m=bankModel(),before=JSON.stringify(m)
+ assert.deepEqual(reviewQueue(m).map(x=>x.score),[70,55,...Array(8).fill(0)])
+ assert.equal(JSON.stringify(m),before)
+})
+test('history persists and losing required access costs more',()=>{
+ const m=bankModel(),p=m.people[0]
+ assert.equal(reviewPriority(m,p,p.extra).score,20)
+ assert.equal(reviewPriority(m,p,p.actual).score,45)
+ assert.equal(reviewPriority(m,m.people[7],m.people[7].extra).score,5)
+})
+test('unknown evidence goes first without a numeric score',()=>{
+ const m=bankModel()
+ m.frames.at(-1).rows.pop()
+ const first=reviewQueue(m)[0]
+ assert.equal(first.p.id,'Demo 10')
+ assert.equal(first.score,null)
+})
+test('a gap resets historical signals',()=>{
+ const m=bankModel()
+ m.frames[1].rows.shift()
+ assert.equal(reviewPriority(m,m.people[0]).score,50)
+})
+test('change volume counted once per identity',()=>{
+ const m=bankModel()
+ m.frames.push(m.frames[1],m.frames[2],m.frames[1],m.frames[2])
+ assert.equal(reviewPriority(m,m.people[0]).score,80)
+})
+test('distinguishes loss of coverage from absent baseline',()=>{
+ const m=bankModel()
+ assert.equal(assessRisk(m,id).impacted[0].lossPercent,29)
+ m.people[7].actual=m.people[7].expected
+ assert.equal(assessRisk(m,'Demo 9','all').impacted[0].lossPercent,100)
+ m.people[8].status='Unknown'
+ assert.equal(assessRisk(m,'Demo 8').impacted[0].lossPercent,null)
+})
+test('retention after exit is explicit',()=>{
+ const m=bankModel(),p=m.people[1]
+ p.state='Exited'
+ p.expected=[]
+ assert.equal(reviewPriority(m,p).score,55)
+ assert.equal(reviewPriority(m,p,p.actual).score,0)
+})
