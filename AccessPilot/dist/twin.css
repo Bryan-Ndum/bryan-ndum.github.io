@@ -1,0 +1,15 @@
+.tw{color:#183452;max-width:1080px;margin:auto;font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.tw *{box-sizing:border-box}
+.tw h1,.tw h2,.tw p{margin:0}.tw h1{font-size:clamp(24px,3vw,33px);letter-spacing:-.03em}.tw h2{font-size:19px}.tw p{margin:6px 0 14px;color:#455b73}
+.tw small{display:block;font-size:12px;font-weight:650;letter-spacing:.04em;color:#43617b}
+.tw-head,.tw-actions,.tw-line{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.tw-head{justify-content:space-between}
+.tw-card,.tw-alert{background:white;border:1px solid #d6e1e9;border-radius:14px;padding:clamp(13px,2vw,22px);margin:14px 0}
+.tw button,.tw select{font:inherit;font-size:14px;cursor:pointer;border-radius:8px;border:1px solid #bbccda;background:#fff;color:#173451;padding:9px 12px;height:auto}
+.tw button:hover{border-color:#18786d}.tw button[aria-pressed=true],.tw #tw-add{background:#154b54;color:white;border-color:#154b54}.tw button:disabled{opacity:.4;cursor:default}
+.tw-step{display:grid;grid-template-columns:26px 1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #e3ebef}.tw-step b{text-align:center;color:#176959}.tw-step button{padding:5px 9px}
+.tw-fields{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:end;margin-top:15px}.tw-fields label{min-width:0;font-size:13px;font-weight:600}.tw select{width:100%;display:block;margin-top:4px}
+.tw-alert,.tw-line>div{background:#e4f6f1;color:#145646}.tw .tw-stop{background:#fff0dd;color:#803a14;border-color:#f4cca3}.tw-alert p{color:inherit;margin:3px 0}
+.tw details{border-top:1px solid #d6e1e9;padding:10px 0}.tw summary{color:#1f5366;font-weight:650;cursor:pointer}
+.tw-line{margin:12px 0}.tw-line>div{flex:1 1 94px;padding:10px 13px;border-radius:10px}.tw-line strong{display:block;font-size:25px}.tw-line small{color:inherit}
+.tw table{width:100%;table-layout:fixed}.tw th,.tw td{font-size:14px;padding:9px 3px;text-align:center;white-space:normal}.tw th:first-child{width:40%;text-align:left}
+@media(max-width:620px){.tw-fields{grid-template-columns:1fr}.tw-step{grid-template-columns:14px 1fr auto auto;font-size:13px}.tw-step button{font-size:12px;padding:7px}.tw th,.tw td{font-size:12px}.tw-line>div{flex-basis:40%}}
