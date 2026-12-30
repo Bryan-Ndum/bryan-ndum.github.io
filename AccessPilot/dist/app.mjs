@@ -17,7 +17,7 @@ const line=(x,y)=>`<div class="line"><span>${x}</span><b>${y}</b></div>`
 const table=(headers,rows)=>`<div class="scroll"><table><thead><tr>${headers.map(s=>'<th>'+s+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="6">No matching records</td></tr>'}</tbody></table></div>`
 const select=(id,list,value)=>`<select id="${id}" aria-label="${id}">${list.map(v=>`<option ${v===value?'selected':''}>${esc(v)}</option>`).join('')}</select>`
 const who=p=>`<span class="who"><span class="avatar c${p.i%4}">${p.kind==='Human'?p.name.split(' ').map(x=>x[0]).join(''):ic(p.kind==='Agent'?'Bot':'Database')}</span><span>${p.name}<small>${p.id}</small></span></span>`
-const nav=[['home','Overview','LayoutDashboard'],['cases','Investigations','Inbox'],['people','Identities','Fingerprint'],['agents','AI agents','Bot'],['impact','Change impact','Layers'],['sim','Simulator','Workflow'],['contracts','Access contracts','FileText'],['verify','Handovers','ShieldCheck'],['tests','Regression tests','FlaskConical'],['monitor','Review history','FileClock'],['sources','Data sources','Database'],['log','Review log','FileClock']]
+const nav=[['home','Overview','LayoutDashboard'],['cases','Investigations','Inbox'],['people','Identities','Fingerprint'],['agents','AI agents','Bot'],['impact','Change impact','Layers'],['sim','Simulator','Workflow'],['contracts','Access contracts','FileText'],['verify','Handovers','ShieldCheck'],['tests','Regression tests','FlaskConical'],['monitor','Review history','FileClock'],['risk','Identity risk','ShieldAlert'],['sources','Data sources','Database'],['log','Review log','FileClock']]
 let state={trail:[],suite:[],statuses:{}},user='Demo Analyst',role='analyst',version=0,sources=[],ai=false
 let route,p,t,m=0,seq=0,step,reply,filter='All',q='',page=0,days=14,phase='Open'
 const statuses=['Open','Investigating','Reviewed'],key='AccessPilot-public-v1'
@@ -70,7 +70,7 @@ function home(){
  const data=Object.keys(rules).filter(k=>k!=='retained').map((k,i)=>({k,c:['#375ef5','#86a2ff','#10a89c','#f8ac4a','#ae83ef','#ee6985'][i],count:open.filter(v=>v.code===k).length}))
  const colors=data.map(v=>v.c+' '+sum+'% '+(sum+=100*v.count/(n||1))+'%')
  const donut=card('Open findings',`<div class="donut"><div class="ring" style="background:${n?'conic-gradient('+colors+')':'#eee'}"><div><strong>${n}</strong><small>Cases</small></div></div><div>${data.map(v=>a('cases/'+v.k,`<i style="background:${v.c}"></i>${rules[v.k][0]}<b>${v.count}</b>`,'','segment')).join('')}</div></div>`,a('contracts','Controls'))
- return head('Identity overview','Northstar Bank · Dec 18, 2026 at 12:00 UTC',a('impact','Change impact','Layers','button')+a('sim','Run simulation','Workflow','button primary'))+
+ return head('Identity overview','Northstar Bank · Dec 18, 2026 at 12:00 UTC',a('risk','Identity risk','ShieldAlert','button')+a('impact','Change impact','Layers','button')+a('sim','Run simulation','Workflow','button primary'))+
  '<div class="metrics">'+[['Identities','1,625','1,500 human · 125 non-human','Fingerprint','people'],['Applications',50,'200 security groups','Layers','sources'],['Critical cases',crit.length,n+' open findings','ShieldAlert','cases/Critical'],['AI agents',25,'5 expired mandates','Bot','agents']].map(([label,v,d,k,u],i)=>a(u,`<div class="row"><em class="c${i}">${ic(k)}</em>${label}</div><strong>${v}</strong><small>${d}</small>`,'','metric')).join('')+'</div><div class="charts">'+chart()+donut+'</div>'+
  card('Priority investigations',caseList([...new Set([...crit,...open])].slice(0,5)),a('cases','View all cases'))
 }
@@ -231,6 +231,7 @@ async function loadPack(file){
 }
 
 function screens(){
+ if(route==='risk')return '<div id="riskPanel">Loading fictional bank evidence…</div><div class="row"><a href="../bank/">Wire exercise ↗</a>'+a('impact','Investigate a transfer')+a('monitor','Review history')+'</div>'
  if(route==='monitor')return monitor()
  if(route==='impact')return impact()
  if(route==='verify')return handover()
@@ -245,7 +246,9 @@ function screens(){
 }
 function render(){
  const section=route==='profile'?'people':route
- $('#app').innerHTML=`<aside><div class="brand"><svg width="34" height="34" viewBox="0 0 40 40"><path d="M1 34L20 3 28 15 17 34Z" fill="#7595ff"/><path d="M22 34L30 19 39 34Z" fill="#65ddce"/><path fill="white" d="M5 24L34 13 15 26Z"/></svg>AccessPilot <small>AI</small></div>${nav.map(([u,s,k],i)=>([0,4,10].includes(i)?'<label>'+({0:'Workspace',4:'Engineering',10:'System'})[i]+'</label>':'')+a(u,s+(i===1?'<span>'+active().length+'</span>':''),k,u===section?'on':'')).join('')}<div class="tenant">Northstar Bank<small>Synthetic lab</small></div></aside><div class="work"><div class="top">${b('menu','Menu','Menu','mobile')}<span>${ic('Layers')} Workspace / <b>${nav.find(n=>n[0]===section)?.[1]||'Overview'}</b></span>${b('search','Search identities, cases…','Search','search')}${b('info','Help','CircleHelp','plain')}${b('account',esc(user.split(' ').map(v=>v[0]).join('').slice(0,2).toUpperCase()),'','self')}</div><main>${screens()}</main></div>`
+ $('#app').innerHTML=`<aside><div class="brand"><svg width="34" height="34" viewBox="0 0 40 40"><path d="M1 34L20 3 28 15 17 34Z" fill="#7595ff"/><path d="M22 34L30 19 39 34Z" fill="#65ddce"/><path fill="white" d="M5 24L34 13 15 26Z"/></svg>AccessPilot <small>AI</small></div>${nav.map(([u,s,k],i)=>([0,4,11].includes(i)?'<label>'+({0:'Workspace',4:'Engineering',11:'System'})[i]+'</label>':'')+a(u,s+(i===1?'<span>'+active().length+'</span>':''),k,u===section?'on':'')).join('')}<div class="tenant">${route==='risk'?'Zegs Bank':'Northstar Bank'}<small>Synthetic lab</small></div></aside><div class="work"><div class="top">${b('menu','Menu','Menu','mobile')}<span>${ic('Layers')} Workspace / <b>${nav.find(n=>n[0]===section)?.[1]||'Overview'}</b></span>${b('search','Search identities, cases…','Search','search')}${b('info','Help','CircleHelp','plain')}${b('account',esc(user.split(' ').map(v=>v[0]).join('').slice(0,2).toUpperCase()),'','self')}</div><main>${screens()}</main></div>`
+ const panel=$('#riskPanel')
+ if(panel)import('./bank-risk.mjs').then(m=>{if(panel.isConnected)m.showBank(panel)}).catch(()=>{panel.textContent='Could not load the risk model. Refresh to retry.'})
 }
 function navigate(){
  clearInterval(timer);loadSeq++;cursor=[];ledger=[]
@@ -362,4 +365,3 @@ document.addEventListener('submit',e=>{
 })
 window.addEventListener('hashchange',()=>{if($('main'))navigate()})
 init().catch(fail)
-
