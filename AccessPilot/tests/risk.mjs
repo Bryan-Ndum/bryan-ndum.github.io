@@ -98,3 +98,52 @@ test('retention after exit is explicit',()=>{
  assert.equal(reviewPriority(m,p).score,55)
  assert.equal(reviewPriority(m,p,p.actual).score,0)
 })
+
+import {continuity} from '../dist/risk.mjs'
+test('departure adds only the selected dependencies to existing gaps',()=>{
+ const d=continuity(bankModel(),'Demo 2')
+ assert.deepEqual([d.before,d.withoutHandoff,d.after,d.remaining],[1,5,5,4])
+ assert.ok(d.activity.unusual)
+})
+test('handoff preserves separate exceptions and the original evidence',()=>{
+ const m=bankModel(),before=JSON.stringify(m)
+ const d=continuity(m,'Demo 2','Demo 3')
+ assert.deepEqual([d.after,d.transferred,d.unresolved],[1,4,4])
+ assert.equal(JSON.stringify(m),before)
+})
+test('partial transfers leave only the other category behind',()=>{
+ for(const scope of ['assets','workloads']){
+   const d=continuity(bankModel(),'Demo 2','Demo 3',scope)
+   assert.equal(d.after,3)
+   assert.equal(d.remaining,2)
+   assert.ok(d.records.every(r=>!!r.proposed===(r.type===scope)))
+ }
+})
+test('ownerless records can be reviewed independently',()=>{
+ const d=continuity(bankModel(),'','Demo 3')
+ assert.deepEqual([d.before,d.withoutHandoff,d.after,d.unresolved],[1,1,0,0])
+ assert.equal(d.activity,null)
+})
+test('an exited owner is counted once',()=>{
+ const m=bankModel()
+ m.people[1].state='Exited'
+ const d=continuity(m,'Demo 2','Demo 3')
+ assert.deepEqual([d.before,d.withoutHandoff,d.after],[5,5,1])
+})
+test('cannot transfer to self, invalid or exited staff',()=>{
+ const m=bankModel()
+ m.people[2].state='Exited'
+ for(const id of ['Demo 2','Demo 3','invalid'])assert.throws(()=>continuity(m,'Demo 2',id))
+ assert.throws(()=>continuity(m,'Demo 2','','invalid'))
+})
+test('activity baseline excludes December and needs complete data',()=>{
+ const m=bankModel()
+ assert.equal(continuity(m,'Demo 9').activity.unusual,false)
+ const x=m.inventory.series[0].x
+ x.fill(20);x[11]=26
+ assert.equal(continuity(m,'Demo 2').activity.unusual,false)
+ x[11]=27
+ assert.equal(continuity(m,'Demo 2').activity.unusual,true)
+ x.pop()
+ assert.equal(continuity(m,'Demo 2').activity,null)
+})

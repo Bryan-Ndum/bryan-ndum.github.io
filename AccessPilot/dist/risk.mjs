@@ -107,6 +107,77 @@ function reviewQueue(model){
     .sort((a,b)=>Number(b.score===null)-Number(a.score===null)||b.score-a.score||a.p.id.localeCompare(b.p.id))
 }
 
+// Entire drill is synthetic, including ownership, activity and handoffs.
+function continuity(model,owner,successor='',scope='all'){
+  const {agents,crypto,series}=model.inventory
+  const byId=new Map(model.people.map(p=>[p.id,p]))
+  const onStaff=id=>['Employed','Transferred'].includes(byId.get(id)?.state)
+  const key=id=>byId.has(id)?id:''
+  if((owner&&!byId.has(owner))||!['all','workloads','assets'].includes(scope))throw Error('Invalid exercise')
+  if(successor&&(successor===owner||!onStaff(successor)))throw Error('Invalid successor')
+  const records=[
+    ...agents.map(a=>({id:a.id,owner:a.owner,type:'workloads',label:a.purpose,
+      issues:a.issues.filter(x=>!['No owner','Owner exited'].includes(x))})),
+    ...crypto.map(c=>({id:c.id,owner:c.owner,type:'assets',label:c.app+' · '+c.kind+' · '+c.algorithm,
+      issues:!c.vendor?['Ask vendor']:!c.tested?['Test compatibility']:[]}))
+  ]
+  const affected=records.filter(r=>key(r.owner)===owner)
+  const move=r=>!!successor&&(scope==='all'||scope===r.type)
+  const open=records.filter(r=>!onStaff(r.owner)).length
+  const remaining=affected.filter(r=>!move(r)).length
+  const other=records.filter(r=>key(r.owner)!==owner&&!onStaff(r.owner)).length
+  const months=series.find(x=>x.id===owner)?.x
+  let activity=null
+  if(months?.length===12&&months.every(x=>Number.isFinite(x)&&x>=0)){
+    const base=months.slice(0,11),mean=base.reduce((a,b)=>a+b,0)/11
+    const sd=Math.sqrt(base.reduce((s,x)=>s+(x-mean)**2,0)/10)
+    const z=(months[11]-mean)/Math.max(2,sd)
+    activity={months,mean,z,unusual:Math.abs(z)>3}
+  }
+  return {source:'Synthetic ownership drill · December 2026',owner,successor,scope,
+    before:open,withoutHandoff:other+affected.length,after:other+remaining,remaining,
+    transferred:affected.length-remaining,activity,
+    workloads:affected.filter(r=>r.type==='workloads').length,
+    assets:affected.filter(r=>r.type==='assets').length,
+    unresolved:affected.filter(r=>r.issues.length).length,
+    records:affected.map(r=>({...r,proposed:move(r)?successor:null}))}
+}
+
+function continuityView(box,model,safe,download){
+  const {agents,crypto}=model.inventory
+  const counts=new Map()
+  for(const r of [...agents,...crypto])counts.set(r.owner,(counts.get(r.owner)||0)+1)
+  const owners=model.people.filter(p=>counts.has(p.id)).sort((a,b)=>counts.get(b.id)-counts.get(a.id))
+  const opt=(p,label)=>'<option value="'+safe(p.id)+'">'+safe(label)+'</option>'
+  const q=k=>box.querySelector('#co-'+k)
+  box.innerHTML=`<small>Fictional inventory · December 2026 · Independent of the access preview. Ownership means accountability only.</small>
+    <div class="co-fields"><label>Departing owner<select id="co-owner">${owners.map(p=>opt(p,p.name+' · '+counts.get(p.id))).join('')}<option value="">Unassigned records</option></select></label>
+    <label>Proposed owner<select id="co-next"></select></label>
+    <label>Transfer scope<select id="co-scope"><option value="all">All responsibilities</option><option value="workloads">Agents and services only</option><option value="assets">Crypto assets only</option></select></label></div>
+    <div id="co-preview" aria-live="polite"></div><button id="co-save">Export handoff plan</button>`
+  function render(){
+    const d=continuity(model,q('owner').value,q('next').value,q('scope').value)
+    const a=d.activity
+    const name=id=>model.people.find(x=>x.id===id)?.name||'Unassigned'
+    const stat=(n,t)=>'<div><strong>'+n+'</strong><small>'+t+'</small></div>'
+    q('preview').innerHTML=`<h3>Records without a current staff owner across the bank</h3>
+      <div class="rk-stats">${stat(d.before,'Today')}${stat(d.withoutHandoff,'Without a handoff')}${stat(d.after,'With this plan')}${stat(d.transferred,'Proposed transfers')}</div>
+      <b>${safe(name(d.owner))} · ${d.workloads} agents and services · ${d.assets} crypto assets</b>
+      <p>${d.remaining} records in this selection still need an owner. ${d.unresolved} have separate issues that reassignment cannot resolve.</p>
+      <small>Only employed or transferred staff appear as candidates. Confirm qualifications, independent approval and acceptance before any real handoff. No access is granted.</small>
+      ${a?'<div class="rk-result '+(a.unusual?'rk-warn':'')+'"><b>'+(a.unusual?'Unusual activity volume':'Activity within modeled range')+'</b><p>December events '+a.months[11]+' · Prior 11 months averaged '+a.mean.toFixed(1)+' · z = '+a.z.toFixed(2)+'</p><small>Fictional owner activity. Review above three standard deviations in either direction, with a minimum spread of two events. This cannot establish who used a service.</small></div>':'<small>No complete activity history for this selection.</small>'}
+      <details><summary>Inspect ${d.records.length} dependencies and remaining checks</summary>
+      <div class="co-records">${d.records.map(r=>'<div class="rk-row"><span><b>'+safe(r.id)+'</b> · '+safe(r.label)+'<small>'+safe(r.issues.join(' · ')||'No additional modeled checks')+'</small></span><b>'+safe(name(r.proposed))+'</b></div>').join('')}</div></details>`
+    q('save').onclick=()=>download('AccessPilot-handoff.json',d)
+  }
+  q('owner').onchange=()=>{
+    q('next').innerHTML='<option value="">No handoff</option>'+model.people.filter(p=>p.id!==q('owner').value&&['Employed','Transferred'].includes(p.state)).map(p=>opt(p,p.name)).join('')
+    render()
+  }
+  q('next').onchange=q('scope').onchange=render
+  q('owner').onchange()
+}
+
 function riskView(root,model){
   const safe=value=>String(value).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
   const {people,apps,frames}=model
@@ -119,6 +190,7 @@ function riskView(root,model){
    <div class="rk-top"><div><b>Identity risk</b><small>${safe(model.source)}</small></div>
    <label>Identity <select id="rk-person">${list.map(({p,score})=>'<option value="'+safe(p.id)+'">'+safe(p.name+' · '+p.id+' · '+badge(score))+'</option>').join('')}</select></label>
    <button id="rk-save">Export evidence</button></div>
+   ${model.inventory?'<details class="co-box"><summary>Simulate an owner leaving · Agents, services and crypto assets</summary><div id="co-body"></div></details>':''}
    <section class="rq-list"><div><b>Review queue</b> · ${flagged.length} of ${list.length} identities need review</div>
     <small>Missing evidence comes first. Higher points indicate more urgent review.</small>
     ${flagged.slice(0,3).map(row).join('')}
@@ -128,6 +200,14 @@ function riskView(root,model){
    <div id="rk-report" aria-live="polite"></div>
    <p class="rk-note">Read-only model · Direct groups indicate assignments. They cannot prove a transaction occurred or establish effective access. Team counts use employed and transferred staff, including disabled lab identities. Each pair requires two different people.</p>
   </div>`
+  function download(filename,data){
+      const a=document.createElement('a')
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+      a.download=filename
+      a.click()
+      setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
+  if(model.inventory)continuityView(root.querySelector('#co-body'),model,safe,download)
   const select=root.querySelector('#rk-person')
   let choice='role'
   function refresh(){
@@ -166,12 +246,8 @@ function riskView(root,model){
       ${report.related.filter(r=>r.priorApproval).map(r=>'<p>Earlier removal approval #'+safe(r.priorApproval)+' for this identity preceded the observation of '+safe(r.key)+'. Confirm the scope and execution in the ticket.</p>').join('')}
       ${frames.length<2?'<p>Waiting for another distinct snapshot. A single state cannot show a return.</p>':''}</div>`
     root.querySelector('#rk-save').onclick=()=>{
-      const data={source:model.source,scope:'Simulation only. Direct assignments and modeled staffing.',snapshot:model.snapshot,person:p,priority:{version:'0.9',current,preview},report:assessRisk(model,p.id,choice)}
-      const a=document.createElement('a')
-      a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
-      a.download='AccessPilot-risk-'+p.id+'.json'
-      a.click()
-      setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+      const data={source:model.source,scope:'Simulation only. Direct assignments and modeled staffing.',snapshot:model.snapshot,person:p,priority:{version:'1.0',current,preview},report:assessRisk(model,p.id,choice)}
+      download('AccessPilot-risk-'+p.id+'.json',data)
     }
   }
   root.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>{
@@ -185,4 +261,4 @@ function riskView(root,model){
   refresh()
 }
 
-export {traceRisk,assessRisk,riskView,reviewQueue,reviewPriority}
+export {traceRisk,assessRisk,riskView,reviewQueue,reviewPriority,continuity}

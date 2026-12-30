@@ -248,7 +248,7 @@ function render(){
  const section=route==='profile'?'people':route
  $('#app').innerHTML=`<aside><div class="brand"><svg width="34" height="34" viewBox="0 0 40 40"><path d="M1 34L20 3 28 15 17 34Z" fill="#7595ff"/><path d="M22 34L30 19 39 34Z" fill="#65ddce"/><path fill="white" d="M5 24L34 13 15 26Z"/></svg>AccessPilot <small>AI</small></div>${nav.map(([u,s,k],i)=>([0,4,11].includes(i)?'<label>'+({0:'Workspace',4:'Engineering',11:'System'})[i]+'</label>':'')+a(u,s+(i===1?'<span>'+active().length+'</span>':''),k,u===section?'on':'')).join('')}<div class="tenant">${route==='risk'?'Zegs Bank':'Northstar Bank'}<small>Synthetic lab</small></div></aside><div class="work"><div class="top">${b('menu','Menu','Menu','mobile')}<span>${ic('Layers')} Workspace / <b>${nav.find(n=>n[0]===section)?.[1]||'Overview'}</b></span>${b('search','Search identities, cases…','Search','search')}${b('info','Help','CircleHelp','plain')}${b('account',esc(user.split(' ').map(v=>v[0]).join('').slice(0,2).toUpperCase()),'','self')}</div><main>${screens()}</main></div>`
  const panel=$('#riskPanel')
- if(panel)import('./bank-risk.mjs?v=09').then(m=>{if(panel.isConnected)m.showBank(panel)}).catch(()=>{panel.textContent='Could not load the risk model. Refresh to retry.'})
+ if(panel)import('./bank-risk.mjs?v=10').then(m=>{if(panel.isConnected)m.showBank(panel)}).catch(()=>{panel.textContent='Could not load the risk model. Refresh to retry.'})
 }
 function navigate(){
  clearInterval(timer);loadSeq++;cursor=[];ledger=[]
