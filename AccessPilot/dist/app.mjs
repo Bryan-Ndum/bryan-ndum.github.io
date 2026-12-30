@@ -17,7 +17,7 @@ const line=(x,y)=>`<div class="line"><span>${x}</span><b>${y}</b></div>`
 const table=(headers,rows)=>`<div class="scroll"><table><thead><tr>${headers.map(s=>'<th>'+s+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map(s=>'<td>'+s+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="6">No matching records</td></tr>'}</tbody></table></div>`
 const select=(id,list,value)=>`<select id="${id}" aria-label="${id}">${list.map(v=>`<option ${v===value?'selected':''}>${esc(v)}</option>`).join('')}</select>`
 const who=p=>`<span class="who"><span class="avatar c${p.i%4}">${p.kind==='Human'?p.name.split(' ').map(x=>x[0]).join(''):ic(p.kind==='Agent'?'Bot':'Database')}</span><span>${p.name}<small>${p.id}</small></span></span>`
-const nav=[['home','Overview','LayoutDashboard'],['cases','Investigations','Inbox'],['people','Identities','Fingerprint'],['agents','AI agents','Bot'],['impact','Change impact','Layers'],['sim','Simulator','Workflow'],['contracts','Access contracts','FileText'],['verify','Handovers','ShieldCheck'],['tests','Regression tests','FlaskConical'],['monitor','Review history','FileClock'],['risk','Identity risk','ShieldAlert'],['twin','Identity twin','Layers'],['sources','Data sources','Database'],['log','Review log','FileClock']]
+const nav=[['home','Overview','LayoutDashboard'],['cases','Investigations','Inbox'],['people','Identities','Fingerprint'],['agents','AI agents','Bot'],['impact','Change impact','Layers'],['sim','Simulator','Workflow'],['contracts','Access contracts','FileText'],['verify','Handovers','ShieldCheck'],['tests','Regression tests','FlaskConical'],['monitor','Review history','FileClock'],['risk','Identity risk','ShieldAlert'],['twin','Identity twin','Layers'],['resilience','Resilience planner','ShieldCheck'],['sources','Data sources','Database'],['log','Review log','FileClock']]
 let state={trail:[],suite:[],statuses:{}},user='Demo Analyst',role='analyst',version=0,sources=[],ai=false
 let route,p,t,m=0,seq=0,step,reply,filter='All',q='',page=0,days=14,phase='Open'
 const statuses=['Open','Investigating','Reviewed'],key='AccessPilot-public-v1'
@@ -231,7 +231,7 @@ async function loadPack(file){
 }
 
 function screens(){
- if(route==='twin')return '<div id="twinPanel">Loading scenario…</div>'
+ if(route==='resilience'||route==='twin')return '<div id="twinPanel">Loading scenario…</div>'
  if(route==='risk')return '<div id="riskPanel">Loading fictional bank evidence…</div><div class="row"><a href="../bank/">Wire exercise ↗</a>'+a('impact','Investigate a transfer')+a('monitor','Review history')+'</div>'
  if(route==='monitor')return monitor()
  if(route==='impact')return impact()
@@ -247,10 +247,10 @@ function screens(){
 }
 function render(){
  const section=route==='profile'?'people':route
- $('#app').innerHTML=`<aside><div class="brand"><svg width="34" height="34" viewBox="0 0 40 40"><path d="M1 34L20 3 28 15 17 34Z" fill="#7595ff"/><path d="M22 34L30 19 39 34Z" fill="#65ddce"/><path fill="white" d="M5 24L34 13 15 26Z"/></svg>AccessPilot <small>AI</small></div>${nav.map(([u,s,k],i)=>([0,4,12].includes(i)?'<label>'+({0:'Workspace',4:'Engineering',12:'System'})[i]+'</label>':'')+a(u,s+(i===1?'<span>'+active().length+'</span>':''),k,u===section?'on':'')).join('')}<div class="tenant">${['risk','twin'].includes(route)?'Zegs Bank':'Northstar Bank'}<small>Synthetic lab</small></div></aside><div class="work"><div class="top">${b('menu','Menu','Menu','mobile')}<span>${ic('Layers')} Workspace / <b>${nav.find(n=>n[0]===section)?.[1]||'Overview'}</b></span>${b('search','Search identities, cases…','Search','search')}${b('info','Help','CircleHelp','plain')}${b('account',esc(user.split(' ').map(v=>v[0]).join('').slice(0,2).toUpperCase()),'','self')}</div><main>${screens()}</main></div>`
+ $('#app').innerHTML=`<aside><div class="brand"><svg width="34" height="34" viewBox="0 0 40 40"><path d="M1 34L20 3 28 15 17 34Z" fill="#7595ff"/><path d="M22 34L30 19 39 34Z" fill="#65ddce"/><path fill="white" d="M5 24L34 13 15 26Z"/></svg>AccessPilot <small>AI</small></div>${nav.map(([u,s,k],i)=>([0,4,13].includes(i)?'<label>'+({0:'Workspace',4:'Engineering',13:'System'})[i]+'</label>':'')+a(u,s+(i===1?'<span>'+active().length+'</span>':''),k,u===section?'on':'')).join('')}<div class="tenant">${['risk','twin','resilience'].includes(route)?'Zegs Bank':'Northstar Bank'}<small>Synthetic lab</small></div></aside><div class="work"><div class="top">${b('menu','Menu','Menu','mobile')}<span>${ic('Layers')} Workspace / <b>${nav.find(n=>n[0]===section)?.[1]||'Overview'}</b></span>${b('search','Search identities, cases…','Search','search')}${b('info','Help','CircleHelp','plain')}${b('account',esc(user.split(' ').map(v=>v[0]).join('').slice(0,2).toUpperCase()),'','self')}</div><main>${screens()}</main></div>`
  const target=$('#twinPanel')
- if(target)Promise.all([import('./twin.mjs'),import('./bank-risk.mjs?v=10')]).then(([t,b])=>{
-  if(target.isConnected)t.twinView(target,b.bankModel())
+ if(target)Promise.all([import('./twin.mjs?v=12'),import('./bank-risk.mjs?v=10')]).then(([t,b])=>{
+  if(target.isConnected)(route==='resilience'?t.resilienceView:t.twinView)(target,b.bankModel())
  }).catch(()=>{target.textContent='Scenario unavailable. Refresh to retry.'})
  const panel=$('#riskPanel')
  if(panel)import('./bank-risk.mjs?v=10').then(m=>{if(panel.isConnected)m.showBank(panel)}).catch(()=>{panel.textContent='Could not load the risk model. Refresh to retry.'})

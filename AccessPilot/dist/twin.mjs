@@ -1,3 +1,4 @@
+import {reviewPriority,traceRisk} from './risk.mjs?v=10'
 // Identity digital twin. Each run starts from a copy of the same directory observation.
 function twinPolicies(m){
  return new Map(m.roles?Object.entries(m.roles):m.people.map(p=>[p.title,p.expected]))
@@ -116,4 +117,107 @@ function twinView(root,m){
  refresh()
 }
 
-export {runTwin,twinPlan,twinView}
+// A process fails if either side loses every eligible member.
+// The two sets are disjoint by construction in twinMeasure.
+function outageModel(m,people){
+ const n=people.filter(twinReady).length
+ const scenarios=n+n*(n-1)/2
+ const rows=twinMeasure(m,people).processes.map(x=>{
+  const a=x.makers.length,b=x.checkers.length
+  const single=a&&b?Number(a===1)+Number(b===1):n
+  const doubles=a&&b?single*(n-1)+Number(a===2)+Number(b===2)-Number(single===2):n*(n-1)/2
+  return {process:x.a+' / '+x.b,eligible:x.eligible,minimum:Math.min(a,b),
+    dependencies:[x.makers,x.checkers].filter(z=>z.length===1).flat(),single,doubles}
+ })
+ return {n,scenarios,rows,failures:rows.reduce((sum,r)=>sum+r.single+r.doubles,0)}
+}
+function resiliencePlan(m,selection){
+ const {warnings}=runTwin(m,[])
+ if(!m.frames?.length)throw Error('Missing directory frames')
+ const latest=new Map(m.frames.at(-1).rows.map(r=>[r[0],r]))
+ if(m.people.some(p=>{
+  const row=latest.get(p.id)
+  if(!row||row[2]!==p.status)return true
+  const keys=row[1].split(', ').filter(k=>k.startsWith('ZB-App-')).map(k=>k.slice(7))
+  return keys.length!==p.actual.length||keys.some(k=>!p.actual.includes(k))
+ }))warnings.push('Latest evidence differs from the roster. Refresh the import.')
+ const before=outageModel(m,m.people)
+ const preview=ids=>outageModel(m,m.people.map(p=>ids.has(p.id)?{...p,actual:p.actual.filter(k=>p.expected.includes(k))}:p))
+ const candidates=[]
+ for(const p of m.people){
+  const cut=p.actual.filter(k=>!p.expected.includes(k))
+  if(!cut.length||p.status==='Unknown')continue
+  const start=reviewPriority(m,p),end=reviewPriority(m,p,cut)
+  const blocks=[]
+  if(start.score===null)blocks.push('Check missing history')
+  if(cut.some(k=>!Object.hasOwn(m.apps,k)))blocks.push('Identify unmapped permissions')
+  if(p.unmanaged?.length||p.absent?.length)blocks.push('Verify group mappings')
+  const after=preview(new Set([p.id]))
+  if(after.rows.some((x,i)=>x.eligible<before.rows[i].eligible))blocks.push('Review lost coverage')
+  const events=traceRisk(m.frames,p.id)
+  const recent=events.slice(events.map(e=>e.kind).lastIndexOf('Gap')+1)
+  const evidence=recent.filter(e=>cut.includes(e.key)&&['Added','Returned'].includes(e.kind))
+  candidates.push({id:p.id,name:p.name,cut,blocks,start,end,evidence,
+   prevented:before.failures-after.failures,points:start.score===null?0:start.score-end.score})
+ }
+ candidates.sort((a,b)=>a.blocks.length-b.blocks.length||b.prevented-a.prevented||b.points-a.points||a.id.localeCompare(b.id))
+ const eligible=candidates.filter(c=>!c.blocks.length)
+ const ids=selection??(warnings.length?[]:eligible.slice(0,1).map(c=>c.id))
+ if(!Array.isArray(ids)||new Set(ids).size!==ids.length||ids.some(id=>!eligible.some(c=>c.id===id)))throw Error('Invalid review set')
+ const selected=warnings.length?[]:ids
+ const chosen=candidates.filter(c=>selected.includes(c.id))
+ const after=preview(new Set(selected))
+ return {version:'1.2',source:m.source,snapshot:m.snapshot,warnings,selected,candidates,before,after,
+  prevented:before.failures-after.failures,points:chosen.reduce((s,c)=>s+c.points,0),
+  scope:'Read-only. Each failed process in each one or two person absence counts once. Review points are policy weights. No probabilities or financial losses inferred.'}
+}
+function resilienceView(root,m){
+ const safe=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+ const name=id=>safe(m.people.find(p=>p.id===id)?.name||id)
+ const q=s=>root.querySelector(s)
+ root.innerHTML=`<section class="tw"><div class="tw-head"><div><small>ZEGS BANK · READ ONLY</small><h1>Resilience planner</h1></div><button id="rp-save">Export review</button></div>
+ <p>${safe(m.source)} · What if one or two employees are unavailable tomorrow?</p>
+ <div id="rp-body" aria-live="polite"></div>
+ <details><summary>How these numbers work</summary>
+ <p>Every possible absence of one or two current employees counts once per process. A process fails when either side has no eligible employee left. Each employee needs the duty in their role and assignments, without the opposing duty. Disabled lab accounts represent staff. Unknown records are excluded.</p>
+ <p>The planner ranks proposals by failures avoided individually, then by review points removed. The combined plan is recalculated from scratch. Points use the Identity risk rules. Past events remain in the score. These are simulated staffing outcomes, not probabilities, transaction limits or dollar losses.</p></details></section>`
+ function draw(ids,focus){
+  const r=resiliencePlan(m,ids),{before,after,candidates,selected,warnings}=r
+  const stat=(n,t)=>'<div><small>'+t+'</small><strong>'+n+'</strong></div>'
+  const rows=after.rows.map((x,i)=>{
+   const old=before.rows[i],label=x.eligible?x.minimum+' absence'+(x.minimum===1?'':'s')+' to stop':'Already uncovered'
+   return '<details '+(x.minimum<2||x.eligible!==old.eligible?'open':'')+'><summary>'+safe(x.process)+' · '+label+'</summary><p>Eligible pairs '+old.eligible+' → '+x.eligible+' · Failed single absences '+old.single+' → '+x.single+' · Failed double absences '+old.doubles+' → '+x.doubles+'</p><p>'+(x.dependencies.length?'Single points of failure · '+x.dependencies.map(name).join(', '):x.eligible?'Each side has a backup.':'Confirm both duties have assigned staff.')+'</p></details>'
+  }).join('')
+  const cards=candidates.map((c,i)=>{
+   const on=selected.includes(c.id)
+   return '<div class="tw-card"><div class="tw-head"><h2>'+safe(c.name)+'</h2><button data-plan="'+i+'" aria-pressed="'+on+'" '+(warnings.length||c.blocks.length?'disabled':'')+'>'+(on?'Remove from preview':'Add to preview')+'</button></div>'+
+   '<p>Review removal of <b>'+safe(c.cut.join(', '))+'</b> with the application owner.</p><small>'+c.prevented+' failures avoided alone · Review points '+(c.start.score===null?'unknown':c.start.score+' → '+c.end.score)+'</small>'+
+   '<p>'+c.start.signals.map(x=>safe(x.reason)).join(' · ')+'</p>'+
+   c.evidence.map(e=>'<p><b>'+safe(e.kind)+'</b> · '+safe(e.key)+' · '+safe(e.stamp)+' · Check the approval and directory change log.</p>').join('')+
+   (c.blocks.length?'<b>Hold · '+safe(c.blocks.join(' · '))+'</b>':'')+
+   '<details><summary>Score breakdown and remaining concerns</summary>'+c.start.signals.map(x=>'<p>'+safe(x.points??'?')+' · '+safe(x.control)+'</p>').join('')+'<b>After review if removed</b> · '+(c.end.signals.map(x=>safe(x.reason)).join(', ')||'No scored signals remain')+'</details></div>'
+  }).join('')
+  q('#rp-body').innerHTML=`<div class="tw-alert ${warnings.length?'tw-stop':''}"><h2>${warnings.length?'Preview paused':r.prevented+' fewer process failures across '+before.scenarios+' absence scenarios'}</h2>
+  <p>${warnings.length?safe(warnings.join(' ')):selected.length+' selected · '+(selected.map(name).join(', ')||'Current assignments')+' · No directory changes'}</p></div>
+  <div class="tw-line">${stat(before.failures,'Failures today')}${stat(after.failures,'With preview')}${stat(r.points,'Review points removed')}</div>
+  <div class="tw-card"><h2>Which operations still depend on one person?</h2><p>Each scenario checks ${before.rows.length} processes. A scenario can interrupt several.</p>${rows}</div>
+  <div class="tw-head"><h2>Ranked access reviews</h2><div class="tw-actions"><button id="rp-all" ${warnings.length?'disabled':''}>Preview all eligible</button><button id="rp-clear">Clear preview</button></div></div>
+  <p>Only permissions outside the assigned role are considered. Check approved exceptions before acting.</p>${cards||'No observed excess permissions.'}`
+  q('#rp-all').onclick=()=>draw(candidates.filter(c=>!c.blocks.length).map(c=>c.id),'#rp-all')
+  q('#rp-clear').onclick=()=>draw([],'#rp-clear')
+  root.querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>{
+   const id=candidates[+b.dataset.plan].id
+   draw(selected.includes(id)?selected.filter(x=>x!==id):[...selected,id],'[data-plan="'+b.dataset.plan+'"]')
+  })
+  if(focus)q(focus)?.focus({preventScroll:true})
+  q('#rp-save').onclick=()=>{
+   const report=resiliencePlan(m,selected)
+   if(report.warnings.length)draw([])
+   const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}))
+   a.download='AccessPilot-resilience.json';a.href=url;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+  }
+ }
+ draw()
+}
+
+export {runTwin,twinPlan,twinView,resiliencePlan,resilienceView,outageModel}
